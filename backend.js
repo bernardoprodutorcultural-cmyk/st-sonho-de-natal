@@ -2,7 +2,7 @@
 // Caminhos: o Sonho de Natal usa as coleções da raiz; os demais projetos usam projetos/<id>/<coleção>.
 // Carregado como módulo; expõe window.STBackend e dispara "st-backend-ready".
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
@@ -12,6 +12,7 @@ const ok = cfg && cfg.apiKey && !/COLE_AQUI/.test(cfg.apiKey) && cfg.projectId &
 if (ok) {
   const app = initializeApp(cfg);
   const auth = getAuth(app);
+  auth.languageCode = "pt-BR"; // e-mails de redefinição em português
   const db = getFirestore(app);
   let storage = null;
   try { if (cfg.storageBucket && !/SEU-PROJETO/.test(cfg.storageBucket)) storage = getStorage(app); } catch (e) { storage = null; }
@@ -24,6 +25,8 @@ if (ok) {
     signIn(email, pw) { return signInWithEmailAndPassword(auth, emailKey(email), pw); },
     signUp(email, pw) { return createUserWithEmailAndPassword(auth, emailKey(email), pw); },
     reset(email) { return sendPasswordResetEmail(auth, emailKey(email)); },
+    checkReset(code) { return verifyPasswordResetCode(auth, code); },
+    confirmReset(code, pw) { return confirmPasswordReset(auth, code, pw); },
     signOut() { return signOut(auth); },
     async usuario(email) { try { const s = await getDoc(doc(db, "usuarios", emailKey(email))); return s.exists() ? s.data() : null; } catch (e) { return null; } },
     async papel(email) { try { const s = await getDoc(doc(db, "usuarios", emailKey(email))); return s.exists() ? (s.data().papel || null) : null; } catch (e) { return null; } },

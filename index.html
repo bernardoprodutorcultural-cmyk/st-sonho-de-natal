@@ -894,7 +894,8 @@ async function initStore(){
   Store.mode="web";Store.B=B;
   B.onAuth(async user=>{
     stopSubs();document.body.classList.remove("ro","admin","auth");Store.canWrite=true;Store.assets=null;
-    if(!user){Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");return;}
+    if(user&&RESET){B.signOut().catch(()=>{});return;}
+    if(!user){Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");if(RESET)enterReset();return;}
     const last=idleGet();if(!document.body.dataset.fresh&&(!last||Date.now()-last>IDLE_MS)){try{localStorage.removeItem("ac-last");}catch(e){}B.signOut().catch(()=>{});return;}
     const perfil=await B.usuario(user.email);const papel=perfil&&perfil.papel;
     if(!papel){Store.user=null;showLogin("semacesso",user.email);Store.setConn("local","E-mail sem acesso liberado.");return;}
@@ -961,9 +962,19 @@ function hideLogin(){$("#login").hidden=true;document.body.style.overflow="";}
 function setLgMode(m){lgMode=m;$("#loginT").textContent=m==="new"?"Criar minha conta":"Entrar no sistema";$("#lgOk").textContent=m==="new"?"Criar conta":"Entrar";$("#lgNew").textContent=m==="new"?"Já tenho conta":"Criar minha conta";$("#lgPw").autocomplete=m==="new"?"new-password":"current-password";$("#lgMsg").textContent="";if(m==="new")$("#loginSub").textContent="Use o mesmo e-mail que o administrador cadastrou e escolha uma senha de pelo menos 6 caracteres.";}
 $("#lgNew").onclick=()=>setLgMode(lgMode==="new"?"in":"new");
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const B=Store.B;if(!B)return;const em=$("#lgEmail").value.trim(),pw=$("#lgPw").value;const btn=$("#lgOk");document.body.dataset.fresh="1";try{localStorage.removeItem("ac-last");}catch(e){}const lk=lgLocked();if(lk){$("#lgMsg").textContent=`Muitas tentativas. Aguarde ${lk>60?Math.ceil(lk/60)+" min":lk+" s"} para tentar de novo.`;return;}btn.disabled=true;$("#lgMsg").textContent="";
+  if(lgMode==="reset"){try{await B.confirmReset(RESET,pw);leaveReset("Senha alterada. Entre com a nova senha.");}catch(x){const c=(x&&x.code)||"";if(c==="auth/weak-password")$("#lgMsg").textContent="Senha fraca. Use pelo menos 8 caracteres, com letras e números.";else leaveReset("Este link expirou ou já foi usado. Clique em “Esqueci a senha” para receber outro.");}btn.disabled=false;return;}
   try{if(lgMode==="new")await B.signUp(em,pw);else await B.signIn(em,pw);}catch(x){lgFail(1);const l2=lgLocked();$("#lgMsg").textContent=l2?"Muitas tentativas. Aguarde 1 min ou mais para tentar de novo.":authMsg(x);}
   btn.disabled=false;});
-$("#lgReset").onclick=async()=>{const em=$("#lgEmail").value.trim();if(!em){$("#lgMsg").textContent="Digite o e-mail para receber o link de redefinição.";return;}try{await Store.B.reset(em);$("#lgMsg").textContent="Enviamos um e-mail com o link para criar uma nova senha.";}catch(x){$("#lgMsg").textContent=authMsg(x);}};
+$("#lgReset").onclick=async()=>{const em=$("#lgEmail").value.trim();if(!em){$("#lgMsg").textContent="Digite o e-mail para receber o link de redefinição.";return;}
+  // Resposta única: não revela se o e-mail tem conta. O servidor só envia para contas existentes.
+  try{await Store.B.reset(em);}catch(x){const c=(x&&x.code)||"";if(c==="auth/invalid-email"||c==="auth/network-request-failed"||c==="auth/too-many-requests"){$("#lgMsg").textContent=authMsg(x);return;}}
+  $("#lgMsg").textContent="Se este e-mail tiver acesso ao sistema, enviamos um link para criar uma nova senha. Confira também a caixa de spam.";};
+// Link de redefinição de senha abre aqui (página própria, com a marca), não na página padrão do Firebase.
+let RESET=(()=>{try{const q=new URLSearchParams(location.search);return q.get("mode")==="resetPassword"&&q.get("oobCode")?q.get("oobCode"):null;}catch(e){return null;}})();
+function resetClean(){RESET=null;try{history.replaceState(null,"",location.pathname);}catch(e){}}
+async function enterReset(){const code=RESET;let em="";try{em=await Store.B.checkReset(code);}catch(x){resetClean();setLgMode("in");$("#lgMsg").textContent="Este link expirou ou já foi usado. Clique em “Esqueci a senha” para receber outro.";return;}
+  lgMode="reset";$("#loginT").textContent="Criar nova senha";$("#loginSub").textContent="Defina a nova senha de acesso ao sistema da Alternativa Cultural.";$("#lgEmail").value=em;$("#lgEmail").readOnly=true;$("#lgPw").value="";$("#lgPw").autocomplete="new-password";$("#lgPw").minLength=8;$("#lgOk").textContent="Salvar nova senha";$("#lgNew").hidden=true;$("#lgReset").hidden=true;$("#lgMsg").textContent="Use pelo menos 8 caracteres.";$("#lgPw").focus();}
+function leaveReset(msg){resetClean();$("#lgEmail").readOnly=false;$("#lgPw").minLength=6;$("#lgNew").hidden=false;$("#lgReset").hidden=false;$("#lgPw").value="";setLgMode("in");$("#lgMsg").textContent=msg||"";}
 $("#btnSair").onclick=()=>confirmBox("Sair do sistema?","Você precisará entrar de novo com e-mail e senha.","Sair",async()=>{try{await Store.B.signOut();}catch(e){}Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};if(location.hash==="#usuarios")location.hash="projetos";schedule();});
 const PAPEL={admin:"Administrador",editor:"Editor",leitura:"Leitura",membro:"Equipe"};
 function renderWho(){const u=Store.user;if(!u){$("#who").hidden=true;return;}$("#who").hidden=false;$("#whoAv").textContent=u.email.slice(0,2).toUpperCase();$("#whoEmail").textContent=u.email;$("#whoEmail").title=u.email;$("#whoPapel").textContent=PAPEL[u.papel]||u.papel;}
