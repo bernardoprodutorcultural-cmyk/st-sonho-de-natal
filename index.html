@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src blob: https://firebasestorage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>if(window.top!==window.self&&/alternativacultural\.app\.br$|github\.io$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location=window.self.location;}catch(e){}}</script>
@@ -82,6 +82,20 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:-.015em;text-wrap:balance;m
 .st-credit b{font:700 11.5px var(--f-display);color:#B5C2E4;letter-spacing:.02em}
 .pix{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.pix .mono{font-weight:600}.pay .pix{margin-top:6px}
 body:not(.auth) .side,body:not(.auth) .main,body:not(.auth) #drawer,body:not(.auth) #mHost{display:none!important}
+#pdfV{position:fixed;inset:0;z-index:90;background:#141a2e;display:flex;flex-direction:column}
+body:not(.auth) #pdfV{display:none!important}
+.pv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#011F67;color:#fff}
+.pv-bar h2{color:#fff;font-size:15px;margin:0;flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-bar #pvX{background:#F9B051;border-color:#F9B051;color:#011F67}
+.pv-bar .pg{font-size:12.5px;opacity:.85;white-space:nowrap}
+.pv-body{flex:1;overflow:auto;padding:14px 10px 40px;display:flex;flex-direction:column;align-items:center;gap:12px;-webkit-overflow-scrolling:touch}
+.pv-body .pgh{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.35);flex:none;max-width:none}
+.pv-body .pgh canvas{display:block}
+.pv-body iframe{width:100%;height:100%;border:0;background:#fff;flex:1}
+.pv-body .msg{color:#fff;opacity:.9;padding:30px 10px;text-align:center}
+.eddoc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line,#e6e9f2)}
+body.ro #edDocs .btn.p{pointer-events:auto;opacity:1}
+.eddoc:first-of-type{border-top:0}.eddoc .nm{flex:1;min-width:200px}
 .artOnly{display:none}form.art .artOnly{display:flex}form.art .artHide{display:none}
 .dl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .dl .dr{display:grid;grid-template-columns:minmax(0,1fr) 110px 36px;gap:6px;align-items:center}
@@ -619,6 +633,7 @@ td .seg button{padding:6px 9px;font-size:12.5px;white-space:nowrap}
   <!-- ================= EDITAL ================= -->
   <section class="view" id="v-edital">
     <div class="topbar"><div><nav class="crumb" aria-label="Você está em"><a href="#projetos">Projetos</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><a href="#painel" class="pnome">39º Sonho de Natal</a></nav><h1>Itens, regras e pontos a formalizar</h1><p>Referência fixa do TR, do Memorial Descritivo e da proposta readequada.</p></div></div>
+    <div class="card"><div class="card-h"><h2>Documentos do edital</h2><span class="label">Leitura na tela · download opcional</span></div><div id="edDocs"></div></div>
     <div class="card"><div class="tw"><table><thead><tr><th>Item</th><th>Serviço</th><th>Setor</th><th class="r">Qtd</th><th>Unid.</th><th class="r">Unitário</th><th class="r">Total</th><th>Limite no sistema</th></tr></thead><tbody id="edBody"></tbody></table></div></div>
     <div class="grid g2" data-pt="edital_regras">
       <div class="card"><div class="card-h"><h2>Regras de valor</h2></div><div class="alerts">
@@ -656,6 +671,7 @@ td .seg button{padding:6px 9px;font-size:12.5px;white-space:nowrap}
 </main>
 </div>
 <div id="ovl"></div>
+<div id="pdfV" role="dialog" aria-modal="true" aria-labelledby="pvT" hidden><div class="pv-bar"><h2 id="pvT"></h2><span class="pg" id="pvPg"></span><button class="btn sm" type="button" id="pvOut" aria-label="Diminuir">A−</button><button class="btn sm" type="button" id="pvIn" aria-label="Aumentar">A+</button><button class="btn sm" type="button" id="pvDl">Baixar</button><a class="btn sm" id="pvTab" target="_blank" rel="noopener">Abrir em nova aba</a><button class="btn sm p" type="button" id="pvX">Fechar</button></div><div class="pv-body" id="pvBody"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -897,7 +913,7 @@ async function initStore(){
   B.onAuth(async user=>{
     stopSubs();document.body.classList.remove("ro","admin","auth");Store.canWrite=true;Store.assets=null;
     if(user&&RESET){B.signOut().catch(()=>{});return;}
-    if(!user){Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");if(RESET)enterReset();return;}
+    if(!user){try{closePdf();}catch(e){}Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");if(RESET)enterReset();return;}
     const last=idleGet();if(!document.body.dataset.fresh&&(!last||Date.now()-last>IDLE_MS)){try{localStorage.removeItem("ac-last");}catch(e){}B.signOut().catch(()=>{});return;}
     const perfil=await B.usuario(user.email);const papel=perfil&&perfil.papel;
     if(!papel){Store.user=null;showLogin("semacesso",user.email);Store.setConn("local","E-mail sem acesso liberado.");return;}
@@ -1671,7 +1687,42 @@ $("#autoAll").onclick=()=>{if(!Store.canWrite){toast("Seu acesso é só de leitu
 $("#expPag").onclick=()=>saveCsv("alternativa-cultural_"+PROJ.arquivo+"_pagamentos.csv",[["Data prevista","Data do pagamento","Situação","Valor","Contratado","CPF/CNPJ","Tipo de chave","Chave Pix","Banco","Referência","Setor","Função","Comprovante"],...payList().sort((a,b)=>a.data.localeCompare(b.data)).map(p=>{const c=S.contratados[p.cid]||{};const f=FN[c.funcao]||{};const st=payStatus(p);return[fd(p.data),st==="pago"?fd(p.pagoEm):"",st==="pago"?"Realizado":(st==="atrasado"?"Atrasado":"Pendente"),num(p.valor),c.nome,c.doc,c.pixTipo||"",c.pix||"",c.banco||"",p.lbl||"",(SET[f.s]||{}).n,f.n,p.comp?p.comp.nome:""];})]);
 
 /* ================= EDITAL ================= */
-function rEdital(){$("#edBody").innerHTML=FUNCS.map(f=>`<tr><td class="mono">${f.it}</td><td><b>${f.n}</b>${f.det?`<span class="sub">${f.det}</span>`:""}</td><td><span class="sdot" style="background:${(SET[f.s]||{}).c||"var(--gray)"}"></span>${esc((SET[f.s]||{}).n||"—")}</td><td class="r num">${f.lim==="art"?ART_MAX:(f.q||"—")}</td><td>${f.un}</td><td class="r num">${f.d?brl(f.d):"—"}</td><td class="r num">${f.tot?brl(f.tot):"—"}</td><td>${f.lim==="qtd"?`${f.q} ${unitWord(f)}`:f.lim==="count"?`${f.max} contratação(ões)`:f.lim==="art"?`${ART_MIN}–${ART_MAX} cachês · ${brl0(VERBA)} exatos`:f.lim==="verba"?`Verba de ${brl0(f.tot)}`:f.op?'<span class="chip">Custo da operação</span>':'<span class="chip w">Sem previsão</span>'}</td></tr>`).join("")+`<tr class="tot"><td></td><td>Total</td><td></td><td></td><td></td><td></td><td class="r num">${brl(FUNCS.reduce((a,f)=>a+f.tot,0))}</td><td></td></tr>`;}
+/* ================= DOCUMENTOS DO EDITAL + LEITOR DE PDF ================= */
+const ED_DOCS=[["tr","Termo de Referência"],["memorial","Memorial Descritivo"],["edital","Edital completo"]];
+function rEdDocs(){const host=$("#edDocs");if(!host)return;const E=cfg("documentos").edital||{};const podeDoc=Store.mode!=="web"?Store.canWrite:editaArea(PROJ.id,"documentos");const can=!!(Store.assets&&podeDoc);
+  host.innerHTML=ED_DOCS.map(([k,n])=>{const d=E[k];return `<div class="eddoc"><div class="nm"><b>${n}</b><span class="sub">${d?`${esc(d.nome||"arquivo.pdf")}${d.em?" · enviado em "+new Date(d.em).toLocaleDateString("pt-BR"):""}${d.por?" por "+esc(d.por):""}`:"Nenhum arquivo anexado."}</span></div>
+    ${d?`<button class="btn p" type="button" data-edread="${k}">Ler documento</button><button class="btn" type="button" data-eddl="${k}">Baixar</button>`:""}
+    ${can?`<label class="btn${d?" ghost":""}" style="cursor:pointer">${d?"Trocar arquivo":"Anexar PDF"}<input type="file" accept="application/pdf,.pdf" data-edup="${k}" hidden></label>${d?`<button class="btn ghost" type="button" data-eddel="${k}">Remover</button>`:""}`:(d?"":`<span class="chip">${podeDoc?"Anexos indisponíveis":"Só leitura"}</span>`)}</div>`;}).join("");
+  // a aba Edital é só de consulta; estes anexos seguem a permissão da área Documentos
+  const save=async(k,v)=>{const c={...cfg("documentos")};c.edital={...(c.edital||{})};if(v)c.edital[k]=v;else delete c.edital[k];const cw=Store.canWrite;Store.canWrite=podeDoc;try{await Store.set("config","documentos",c);}finally{Store.canWrite=cw;}};
+  const nome=k=>(ED_DOCS.find(x=>x[0]===k)||[])[1]||"Documento";
+  host.querySelectorAll("[data-edread]").forEach(b=>b.onclick=()=>{const d=E[b.dataset.edread];openPdf(nome(b.dataset.edread),d.url,d.nome);});
+  host.querySelectorAll("[data-eddl]").forEach(b=>b.onclick=()=>{const d=E[b.dataset.eddl];downloadUrl(d.url,d.nome||nome(b.dataset.eddl)+".pdf");});
+  host.querySelectorAll("[data-eddel]").forEach(b=>b.onclick=()=>confirmBox("Remover o documento?",`${nome(b.dataset.eddel)} deixa de aparecer para a equipe. Você pode anexar de novo depois.`,"Remover",async()=>{try{await save(b.dataset.eddel,null);toast("Documento removido");}catch(e){}}));
+  host.querySelectorAll("[data-edup]").forEach(inp=>inp.onchange=async()=>{const file=inp.files[0];if(!file)return;if(!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf"){toast("Envie o documento em PDF.",true);return;}
+    try{toast("Enviando documento…");const up=await Store.assets.upload(file,{type:"application/pdf"});await save(inp.dataset.edup,{id:up.id,url:up.url,nome:file.name,em:Date.now(),por:(Store.user&&Store.user.email)||""});toast("Documento anexado");}catch(e){toast(upMsg(e),true);}});}
+async function downloadUrl(url,nome){try{toast("Preparando download…");const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);}catch(e){window.open(url,"_blank","noopener");}}
+let PDFJS=null;const PV={pdf:null,zoom:1,url:"",nome:"",obs:null,seq:0};
+async function loadPdfjs(){if(!PDFJS){PDFJS=await import("./assets/pdfjs/pdf.min.mjs");PDFJS.GlobalWorkerOptions.workerSrc="assets/pdfjs/pdf.worker.min.mjs";}return PDFJS;}
+function closePdf(){PV.seq++;if(PV.obs){PV.obs.disconnect();PV.obs=null;}if(PV.pdf){try{PV.pdf.destroy();}catch(e){}PV.pdf=null;}$("#pvBody").innerHTML="";$("#pdfV").hidden=true;document.body.style.overflow="";}
+async function openPdf(titulo,url,nome){closePdf();const seq=PV.seq;PV.url=url;PV.nome=nome||titulo+".pdf";PV.zoom=1;$("#pvT").textContent=titulo;$("#pvPg").textContent="";$("#pvTab").href=url;$("#pdfV").hidden=false;document.body.style.overflow="hidden";
+  const body=$("#pvBody");body.innerHTML='<div class="msg">Abrindo o documento…</div>';$("#pvIn").hidden=$("#pvOut").hidden=false;
+  try{const lib=await loadPdfjs();const pdf=await lib.getDocument({url,cMapUrl:"assets/pdfjs/cmaps/",cMapPacked:true,standardFontDataUrl:"assets/pdfjs/standard_fonts/",wasmUrl:"assets/pdfjs/wasm/",iccUrl:"assets/pdfjs/iccs/",isEvalSupported:false}).promise;
+    if(seq!==PV.seq){try{pdf.destroy();}catch(e){}return;}PV.pdf=pdf;await pvLayout();}
+  catch(e){if(seq!==PV.seq)return;console.warn("leitor pdf",e);PV.pdf=null;$("#pvIn").hidden=$("#pvOut").hidden=true;$("#pvPg").textContent="visualização do navegador";body.innerHTML="";const f=document.createElement("iframe");f.title=titulo;f.src=url+(url.includes("#")?"":"#view=FitH");body.appendChild(f);}}
+async function pvLayout(){const pdf=PV.pdf,seq=PV.seq;if(!pdf)return;const body=$("#pvBody");if(PV.obs)PV.obs.disconnect();body.innerHTML="";
+  const p1=await pdf.getPage(1);if(seq!==PV.seq)return;const v1=p1.getViewport({scale:1});const cssW=Math.round(Math.min(body.clientWidth-20,980)*PV.zoom);const ratio=v1.height/v1.width;
+  $("#pvPg").textContent=`${pdf.numPages} página(s)`;
+  PV.obs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){PV.obs.unobserve(en.target);pvRender(+en.target.dataset.n,en.target,cssW,seq);}}),{root:body,rootMargin:"900px 0px"});
+  for(let i=1;i<=pdf.numPages;i++){const h=document.createElement("div");h.className="pgh";h.dataset.n=i;h.style.width=cssW+"px";h.style.height=Math.round(cssW*ratio)+"px";body.appendChild(h);PV.obs.observe(h);}
+  body.onscroll=()=>{const hs=body.querySelectorAll(".pgh");let cur=1;const top=body.scrollTop+body.clientHeight/3;hs.forEach(h=>{if(h.offsetTop-body.offsetTop<=top)cur=+h.dataset.n;});$("#pvPg").textContent=`Página ${cur} de ${pdf.numPages}`;};body.onscroll();}
+async function pvRender(n,holder,cssW,seq){try{const page=await PV.pdf.getPage(n);if(seq!==PV.seq)return;const base=page.getViewport({scale:1});const dpr=Math.min(window.devicePixelRatio||1,2);const vp=page.getViewport({scale:cssW/base.width*dpr});
+    const cv=document.createElement("canvas");cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=cssW+"px";cv.style.height=Math.round(cssW*base.height/base.width)+"px";
+    await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;if(seq!==PV.seq)return;holder.style.height="auto";holder.replaceChildren(cv);}catch(e){console.warn("página",n,e);}}
+$("#pvX").onclick=closePdf;$("#pvIn").onclick=()=>{PV.zoom=Math.min(3,PV.zoom*1.25);pvLayout();};$("#pvOut").onclick=()=>{PV.zoom=Math.max(.5,PV.zoom/1.25);pvLayout();};
+$("#pvDl").onclick=async()=>{if(PV.pdf){try{const data=await PV.pdf.getData();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/pdf"}));a.download=PV.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return;}catch(e){}}downloadUrl(PV.url,PV.nome);};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pdfV").hidden)closePdf();});
+function rEdital(){rEdDocs();$("#edBody").innerHTML=FUNCS.map(f=>`<tr><td class="mono">${f.it}</td><td><b>${f.n}</b>${f.det?`<span class="sub">${f.det}</span>`:""}</td><td><span class="sdot" style="background:${(SET[f.s]||{}).c||"var(--gray)"}"></span>${esc((SET[f.s]||{}).n||"—")}</td><td class="r num">${f.lim==="art"?ART_MAX:(f.q||"—")}</td><td>${f.un}</td><td class="r num">${f.d?brl(f.d):"—"}</td><td class="r num">${f.tot?brl(f.tot):"—"}</td><td>${f.lim==="qtd"?`${f.q} ${unitWord(f)}`:f.lim==="count"?`${f.max} contratação(ões)`:f.lim==="art"?`${ART_MIN}–${ART_MAX} cachês · ${brl0(VERBA)} exatos`:f.lim==="verba"?`Verba de ${brl0(f.tot)}`:f.op?'<span class="chip">Custo da operação</span>':'<span class="chip w">Sem previsão</span>'}</td></tr>`).join("")+`<tr class="tot"><td></td><td>Total</td><td></td><td></td><td></td><td></td><td class="r num">${brl(FUNCS.reduce((a,f)=>a+f.tot,0))}</td><td></td></tr>`;}
 
 /* ================= INÍCIO ================= */
 $$("[data-pt]").forEach(el=>{TXT0[el.dataset.pt]=el.innerHTML;});
