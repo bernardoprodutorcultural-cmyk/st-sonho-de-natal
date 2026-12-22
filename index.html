@@ -1887,14 +1887,19 @@ function rEDocs(){const all=edocList();const tipos=DOC_TIPOS.filter(t=>!t.auto&&
   $$("#edList [data-edx]").forEach(b=>b.onclick=()=>confirmBox("Remover este documento?","Ele deixa de contar na análise das licitações.","Remover",async()=>{const c=eGet("empresa_docs");const it={...c.itens};delete it[b.dataset.edx];try{await eSet("empresa_docs",{...c,itens:it});toast("Documento removido");}catch(e){}}));}
 function eDocModal(k){const t=DOC_T[k];const m=modalHost();
   m.innerHTML=`<div class="ovl center" style="z-index:70"><form class="modal" id="edF" role="dialog" aria-modal="true"><div><span class="label">Documento da empresa</span><h2 style="font-size:19px;margin-top:4px">${esc(t.n)}</h2></div>
-    <label class="f" for="edFile">Arquivo (PDF ou imagem, até 20 MB)<input type="file" id="edFile" accept="application/pdf,image/png,image/jpeg,image/webp" required></label>
+    <label class="f" for="edFile">${t.multi?"Arquivos (pode selecionar vários de uma vez · PDF ou imagem, até 20 MB cada)":"Arquivo (PDF ou imagem, até 20 MB)"}<input type="file" id="edFile" accept="application/pdf,image/png,image/jpeg,image/webp" ${t.multi?"multiple":""} required></label><div id="edSel" class="sub"></div>
     <label class="f" for="edVal">Validade${t.val?"":" (se houver)"}<input type="date" id="edVal"></label>
-    <label class="f" for="edDesc">${k==="atestado"?"Objeto do atestado e quem emitiu":"Observação"}<input type="text" id="edDesc" maxlength="160" placeholder="${k==="atestado"?"Ex.: Produção do 39º Sonho de Natal · Prefeitura de Canela":"Opcional"}"></label>
+    <label class="f" for="edDesc">${k==="atestado"?"Objeto do atestado e quem emitiu (vale para todos os arquivos selecionados; dá para deixar em branco)":"Observação"}<input type="text" id="edDesc" maxlength="160" placeholder="${k==="atestado"?"Ex.: Produção do 39º Sonho de Natal · Prefeitura de Canela":"Opcional"}"></label>
     <p class="err" id="edMsg" role="alert"></p><div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="edC">Cancelar</button><button class="btn p" type="submit" id="edOk">Anexar</button></div></form></div>`;
-  $("#edC").onclick=closeModal;$("#edF").onsubmit=async e=>{e.preventDefault();const f=$("#edFile").files[0];if(!f)return;const btn=$("#edOk");btn.disabled=true;$("#edMsg").textContent="Enviando…";
-    try{const up=await eUp(f);const c=eGet("empresa_docs");const it={...c.itens};if(!t.multi)Object.keys(it).forEach(id=>{if(it[id].tipo===k)delete it[id];});
-      it[eId()]={tipo:k,nome:f.name,url:up.url,sid:up.id,ftipo:up.tipo||"",val:$("#edVal").value||"",desc:$("#edDesc").value.trim(),em:Date.now(),por:(Store.user&&Store.user.email)||""};
-      await eSet("empresa_docs",{...c,itens:it});closeModal();toast("Documento anexado");}catch(x){btn.disabled=false;$("#edMsg").textContent=(x&&x.message)==="storage_off"?"Os anexos não estão disponíveis neste modo.":upMsg(x);}};}
+  $("#edC").onclick=closeModal;$("#edFile").onchange=()=>{const fs=[...$("#edFile").files];$("#edSel").textContent=fs.length>1?`${fs.length} arquivos selecionados: ${fs.map(f=>f.name).join(" · ")}`:"";$("#edOk").textContent=fs.length>1?`Anexar ${fs.length} arquivos`:"Anexar";};
+  $("#edF").onsubmit=async e=>{e.preventDefault();const fs=[...$("#edFile").files];if(!fs.length)return;const btn=$("#edOk");btn.disabled=true;let ok=0;const falhas=[];
+    const c=eGet("empresa_docs");const it={...c.itens};if(!t.multi)Object.keys(it).forEach(id=>{if(it[id].tipo===k)delete it[id];});
+    for(let i=0;i<fs.length;i++){const f=fs[i];$("#edMsg").textContent=fs.length>1?`Enviando ${i+1} de ${fs.length}: ${f.name}`:"Enviando…";
+      try{const up=await eUp(f);it[eId()+i]={tipo:k,nome:f.name,url:up.url,sid:up.id,ftipo:up.tipo||"",val:$("#edVal").value||"",desc:$("#edDesc").value.trim(),em:Date.now(),por:(Store.user&&Store.user.email)||""};ok++;}
+      catch(x){falhas.push(f.name+": "+((x&&x.message)==="storage_off"?"anexos indisponíveis neste modo":upMsg(x)));}}
+    if(ok){try{await eSet("empresa_docs",{...c,itens:it});}catch(x){btn.disabled=false;$("#edMsg").textContent="Não foi possível salvar.";return;}}
+    if(falhas.length){btn.disabled=false;$("#edMsg").textContent=(ok?`${ok} anexado(s). `:"")+"Não enviado(s): "+falhas.join(" · ");if(ok)toast(`${ok} documento(s) anexado(s)`);return;}
+    closeModal();toast(ok>1?`${ok} documentos anexados`:"Documento anexado");};}
 
 /* ================= LICITAÇÕES (PNCP) ================= */
 const PNCP="https://pncp.gov.br";
