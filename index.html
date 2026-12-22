@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src blob: https://firebasestorage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' blob: https://pncp.gov.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src blob: https://firebasestorage.googleapis.com https://pncp.gov.br; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>if(window.top!==window.self&&/alternativacultural\.app\.br$|github\.io$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location=window.self.location;}catch(e){}}</script>
@@ -309,6 +309,9 @@ label.f .hint{font-weight:400;font-size:12px;color:var(--muted)}
 @keyframes modalIn{from{transform:translateY(10px) scale(.985);opacity:0}to{transform:none;opacity:1}}
 .ovl.center{justify-content:center;align-items:center}
 .dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.chipb{border:1.5px solid var(--line);background:var(--bg1);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.chipb.on{background:#011F67;border-color:#011F67;color:#fff}.chipb:hover{border-color:#011F67}
+.licgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.card.lic{display:flex;flex-direction:column}.card.lic>.row:last-child{margin-top:auto;padding-top:10px}
 .nfok{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--ok-tint);border:1.5px solid var(--ok);color:var(--ok);font-weight:700}
 .nfok .t{flex:1;min-width:110px}.nfok .btn{background:#fff}
 .parc .nfok{grid-column:1/-1;margin-top:0}
@@ -452,6 +455,54 @@ td .seg button{padding:6px 9px;font-size:12.5px;white-space:nowrap}
     </div>
     <div class="grid g5" id="projKpis"></div>
     <div class="proj-grid" id="projGrid"></div>
+  </section>
+  <section class="view" id="v-licitacoes">
+    <div class="topbar"><div><h1>Licitações</h1><p>Busca ao vivo no Portal Nacional de Contratações Públicas (PNCP). O sistema lê o edital e cruza as exigências de habilitação com os documentos da empresa.</p></div></div>
+    <div class="grid g4" id="lcKpis"></div>
+    <div class="card">
+      <form id="lcForm" class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label class="f" style="flex:2;min-width:240px" for="lcQ">Tipo de serviço ou palavra-chave<input type="search" id="lcQ" placeholder="Ex.: decoração natalina" value="decoração natalina"></label>
+        <label class="f" style="min-width:170px" for="lcSt">Situação<select id="lcSt"><option value="recebendo_proposta">Recebendo propostas</option><option value="em_julgamento">Em julgamento</option><option value="encerrada">Encerradas</option><option value="">Todas</option></select></label>
+        <label class="f" style="min-width:190px" for="lcMod">Modalidade<select id="lcMod"></select></label>
+        <label class="f" style="min-width:170px" for="lcOrd">Ordenar por<select id="lcOrd"><option value="-data">Mais recentes</option><option value="relevancia">Relevância</option><option value="data">Mais antigas</option></select></label>
+        <button class="btn p" type="submit">Buscar</button>
+      </form>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="label">Atalhos</span><span id="lcTermos" class="row" style="gap:6px;flex-wrap:wrap"></span><label class="row" style="gap:6px;margin-left:auto"><input type="checkbox" id="lcExata" checked> Frase exata</label></div>
+      <div style="margin-top:12px"><span class="label">Região (estados)</span><div id="lcUfs" class="row" style="gap:5px;flex-wrap:wrap;margin-top:6px"></div><span class="sub">Nenhum estado marcado = Brasil inteiro. Clique em Buscar depois de mudar os estados.</span></div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <label class="f" style="min-width:260px" for="lcApt">Documentos da empresa<select id="lcApt"><option value="">Todas</option><option value="apta">Temos todos os documentos exigidos</option><option value="pend">Exigem documento que não temos</option><option value="nao">Ainda não analisadas</option><option value="track">Só as que acompanho</option></select></label>
+        <label class="f" style="min-width:170px" for="lcVmin">Valor mínimo (R$)<input type="number" id="lcVmin" min="0" step="1000" placeholder="0"></label>
+        <button class="btn" type="button" id="lcBulk" hidden></button><span class="sub" id="lcBulkSt"></span>
+      </div>
+    </div>
+    <div class="card" id="lcTrack" hidden></div>
+    <p class="sub" id="lcInfo" style="margin:4px 2px"></p>
+    <div class="licgrid" id="lcRes"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="lcMais" hidden>Carregar mais</button></div>
+  </section>
+  <section class="view" id="v-empresa-docs">
+    <div class="topbar"><div><h1>Documentos da empresa</h1><p>Certidões, balanço, atestados e registros usados na habilitação. O que estiver aqui, e dentro da validade, é o que a aba Licitações considera que a empresa tem.</p></div></div>
+    <div class="grid g4" id="edKpis"></div>
+    <div id="edList" style="display:grid;gap:16px"></div>
+  </section>
+  <section class="view" id="v-empresa-fin">
+    <div class="topbar"><div><h1>Financeiro da empresa</h1><p>Balanço geral da Alternativa Cultural: uma linha por projeto, com lucro ou prejuízo, mais os gastos gerais que não pertencem a nenhum projeto.</p></div>
+      <div class="row" style="gap:8px;align-items:flex-end"><label class="f" for="efAno" style="min-width:110px">Ano<select id="efAno"></select></label><button class="btn" type="button" id="efCsv">Baixar planilha (.csv)</button></div></div>
+    <div class="grid g4" id="efKpis"></div>
+    <div class="card"><div class="card-h"><h2>Projetos</h2><span class="label">Resultado previsto = receita do contrato − custos previstos, impostos e multas</span></div><div id="efProj"></div></div>
+    <div class="card"><div class="card-h"><h2>Novo lançamento geral</h2><span class="label">Gastos e entradas sem projeto</span></div>
+      <form id="efForm" class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label class="f" style="min-width:150px" for="efD">Data<input type="date" id="efD" required></label>
+        <label class="f" style="min-width:120px" for="efTipo">Tipo<select id="efTipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select></label>
+        <label class="f" style="min-width:180px" for="efCat">Categoria<select id="efCat"></select></label>
+        <label class="f" style="flex:1;min-width:220px" for="efDesc">Descrição<input type="text" id="efDesc" maxlength="120" required placeholder="Ex.: Honorários do contador"></label>
+        <label class="f" style="min-width:140px" for="efV">Valor (R$)<input type="number" id="efV" min="0.01" step="0.01" required></label>
+        <label class="f" style="min-width:130px" for="efRep">Repetir por (meses)<input type="number" id="efRep" min="1" max="24" value="1"></label>
+        <button class="btn p" type="submit">Lançar</button>
+      </form><p id="efMsg" role="alert" style="color:var(--bad)"></p></div>
+    <div class="grid g2"><div class="card"><div class="card-h"><h2>Planilha anual</h2><span class="label">Lançamentos gerais por mês</span></div><div id="efAnual"></div></div>
+      <div class="card"><div class="card-h"><h2>Despesas gerais por categoria</h2></div><div id="efCats"></div></div></div>
+    <div class="card"><div class="card-h"><h2>Lançamentos gerais</h2></div><div id="efList"></div></div>
   </section>
 
   <!-- ================= PAINEL ================= -->
@@ -801,7 +852,7 @@ const MONEY_AREAS=new Set(["painel","financeiro","relatorios"]);
 const AREA_VIEW={painel:"painel",contratados:"contratados",planilha:"financeiro",pagamentos:"financeiro",programacao:"programacao",riders:"riders",documentos:"documentos",ocorrencias:"ocorrencias",relatorios:"relatorios",edital:"edital"};
 const SONHO={id:LEGADO,legado:true,nome:"39º Sonho de Natal",curto:"Sonho de Natal",contratante:"Prefeitura de Canela/RS · SMTC",orgao:"SMTC",orgaoFrase:"a SMTC",
   contrato:"Pregão Eletrônico 60/2026",local:"Canela/RS",teto:TETO,arquivo:"sonho-de-natal",status:"execucao",
-  relatorio:"Prefeitura de Canela · SMTC · Pregão 60/2026",vigencia:{fim:"2027-01-10"},aliquota:.125,
+  relatorio:"Prefeitura de Canela · SMTC · Pregão 60/2026",ano:2026,vigencia:{fim:"2027-01-10"},aliquota:.125,
   setores:SETORES,funcs:FUNCS.map(f=>({...f})),docs:DOCS,
   artistico:{verba:VERBA,min:ART_MIN,max:ART_MAX,rouanet:true,item:"Item 4 do Memorial",media:500},
   subcontratacao:{pct:.25},
@@ -1183,14 +1234,16 @@ function rProjetos(){const ids=FICHAS_ORDEM.filter(pid=>acc(pid));const admin=do
 /* ================= NAVEGAÇÃO ================= */
 const NAV=[["painel","Painel"],["contratados","Contratados"],["planilha","Financeiro","fin"],["programacao","Programação"],["riders","Riders"],["documentos","Documentos"],["ocorrencias","Ocorrências"],["relatorios","Relatórios"],["edital","Edital"],["usuarios","Usuários","adm"]];
 const ICON={"projetos": "<rect x=\"3\" y=\"3\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"13.5\" y=\"3\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"3\" y=\"13.5\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"13.5\" y=\"13.5\" width=\"7.5\" height=\"7.5\" rx=\"2\"/>", "painel": "<path d=\"M3.5 18a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 18l4.2-5.2\"/><path d=\"M3.5 18h17\"/>", "contratados": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8\"/><path d=\"M18 14.8c1.9.7 3.1 2.5 3.5 5.2\"/>", "planilha": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M3 10h18\"/><path d=\"M7 15h4\"/>", "programacao": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 10h17\"/><path d=\"M9 15l2 2 4-4\"/>", "riders": "<path d=\"M5 3v18M12 3v18M19 3v18\"/><rect x=\"3\" y=\"6\" width=\"4\" height=\"3.5\" rx=\"1\"/><rect x=\"10\" y=\"13\" width=\"4\" height=\"3.5\" rx=\"1\"/><rect x=\"17\" y=\"9\" width=\"4\" height=\"3.5\" rx=\"1\"/>", "documentos": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "ocorrencias": "<path d=\"M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9.5v4.5M12 17.3v.2\"/>", "relatorios": "<path d=\"M3 20.5h18\"/><path d=\"M6.5 20.5v-7M11.5 20.5V5M16.5 20.5v-10\"/>", "edital": "<path d=\"M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5z\"/><path d=\"M20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z\"/>", "usuarios": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3M14.5 8.5l2 2\"/>"};
+ICON["licitacoes"]='<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5h5M10.5 8v5"/>';ICON["empresa-docs"]='<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h4l2 2.5h7A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M9 13l2 2 4-4"/>';ICON["empresa-fin"]='<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>';
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||""}</svg>`;
-const VIEWS=["projetos","painel","contratados","planilha","pagamentos","programacao","riders","documentos","ocorrencias","relatorios","edital","usuarios"];
-const veView=v=>v==="projetos"||v==="usuarios"||veArea(PROJ.id,AREA_VIEW[v]);
+const CO_VIEWS=["licitacoes","empresa-docs","empresa-fin"];
+const VIEWS=["licitacoes","empresa-docs","empresa-fin","projetos","painel","contratados","planilha","pagamentos","programacao","riders","documentos","ocorrencias","relatorios","edital","usuarios"];
+const veView=v=>v==="projetos"||v==="usuarios"||(CO_VIEWS.includes(v)?isAdm():false)||veArea(PROJ.id,AREA_VIEW[v]);
 const primeiraView=()=>["painel","contratados","planilha","programacao","riders","documentos","ocorrencias","relatorios","edital"].find(veView);
 function current(){const h=location.hash.slice(1);if(h==="usuarios")return document.body.classList.contains("admin")?"usuarios":"projetos";if(!VIEWS.includes(h)||h==="projetos")return"projetos";return veView(h)?h:(primeiraView()||"projetos");}
 function renderNav(){const cur=current();const atr=payList().filter(p=>payStatus(p)==="atrasado").length;const oc=Object.values(S.ocorrencias).filter(o=>!o.ok).length;
   const tab=([k,l])=>{const on=k===cur||(k==="planilha"&&cur==="pagamentos");const b=k==="planilha"?atr:(k==="ocorrencias"?oc:0);return `<a class="tab" href="#${k}" ${on?'aria-current="page"':""}>${ico(k)}<span>${l}</span>${b?`<span class="badge" title="${k==="planilha"?"pagamentos atrasados":"chamados abertos"}">${b}</span>`:""}</a>`;};
-  $("#tabsCo").innerHTML=tab(["projetos","Projetos"]);
+  $("#tabsCo").innerHTML=tab(["projetos","Projetos"])+(isAdm()?[["licitacoes","Licitações"],["empresa-docs","Documentos"],["empresa-fin","Financeiro"]].map(tab).join(""):"");
   const temProj=!!acc(PROJ.id);$("#ctrCard").hidden=!temProj;$("#ctrCard").href="#"+(primeiraView()||"projetos");
   $("#tabs").innerHTML=NAV.filter(x=>x[2]!=="adm"&&temProj&&veView(x[0])).map(tab).join("")+`<span class="navsep adm" aria-hidden="true">Administração</span>`+NAV.filter(x=>x[2]==="adm").map(tab).join("");}
 function show(){const c=current();
@@ -1198,7 +1251,7 @@ function show(){const c=current();
 window.addEventListener("hashchange",show);
 let _raf=0;function schedule(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;render();});}
 function sideProg(){const el=$("#sideProg");if(!el)return;if(!ART){const v=PROJ.vigencia||{};el.textContent=v.fim?`Vigência: ${v.ini?fd(v.ini)+" a ":"até "}${fd(v.fim)}`:"Vigência: a confirmar";return;}const ds=[];contrList().filter(c=>c.funcao==="artista").forEach(c=>cDatas(c).forEach(x=>{if(x.d)ds.push(x.d);}));if(!ds.length){el.textContent="Programação e datas: a confirmar";return;}ds.sort();el.textContent=`Programação: ${fd(ds[0])} a ${fd(ds[ds.length-1])} · ${ds.length} apresentações`;}
-function render(){renderNav();sideProg();const c=current();const fn={projetos:rProjetos,painel:rPainel,contratados:rContr,planilha:rPlan,pagamentos:rPag,programacao:rProg,riders:rRiders,documentos:rDocs,ocorrencias:rOc,relatorios:rRep,edital:rEdital,usuarios:rUsers}[c];try{fn();}catch(e){console.error(e);}if(openDrawer)openDrawer.refresh();}
+function render(){renderNav();sideProg();const c=current();const fn={licitacoes:rLicView,"empresa-docs":rEDocs,"empresa-fin":rEFin,projetos:rProjetos,painel:rPainel,contratados:rContr,planilha:rPlan,pagamentos:rPag,programacao:rProg,riders:rRiders,documentos:rDocs,ocorrencias:rOc,relatorios:rRep,edital:rEdital,usuarios:rUsers}[c];try{fn();}catch(e){console.error(e);}if(openDrawer)openDrawer.refresh();}
 
 /* ================= PAINEL ================= */
 let WIN=7;
@@ -1768,6 +1821,215 @@ function rEdital(){rEdDocs();$("#edBody").innerHTML=FUNCS.map(f=>`<tr><td class=
 
 /* ================= INÍCIO ================= */
 $$("[data-pt]").forEach(el=>{TXT0[el.dataset.pt]=el.innerHTML;});
+/* =====================================================================
+   EMPRESA · abas mestras: Licitações (PNCP), Documentos e Financeiro geral
+   Dados em config/empresa_docs, config/empresa_fin e config/empresa_lic (só administradores).
+   ===================================================================== */
+const isAdm=()=>Store.mode!=="web"||document.body.classList.contains("admin");
+const ECFG=()=>(DATA[LEGADO]=DATA[LEGADO]||blank()).config;
+const eGet=id=>{const c=ECFG()[id];return c&&c.itens?c:{itens:{}};};
+async function eSet(id,obj){const cfg=ECFG();const old=cfg[id];cfg[id]=obj;schedule();
+  if(Store.mode==="web"){try{await Store.B.set("config",id,obj);}catch(e){cfg[id]=old;schedule();toast((e&&e.code)==="permission-denied"?"Sem permissão para gravar. Só administradores alteram os dados da empresa.":"Não foi possível salvar. Verifique a conexão.",true);throw e;}}}
+const eId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const eUp=async(file)=>{if(Store.mode!=="web"||!Store.B||!Store.B.storageAvailable)throw new Error("storage_off");const ext=(file.name.split(".").pop()||"").toLowerCase();const type={pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp"}[ext]||file.type;return {...(await Store.B.upload(file,type,"anexos")),tipo:type};};
+const dBR=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"});};
+const dHM=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
+const money=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const money0=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+
+/* ---------- catálogo de documentos de habilitação (Lei 14.133, arts. 62 a 70) ---------- */
+const DOC_GRUPOS=[["juridica","Habilitação jurídica"],["fiscal","Regularidade fiscal, social e trabalhista"],["economica","Qualificação econômico-financeira"],["tecnica","Qualificação técnica"],["outros","Declarações e outros"]];
+const DOC_TIPOS=[
+ {k:"contrato_social",g:"juridica",n:"Contrato social / ato constitutivo",re:/(ato constitutivo|contrato social|estatuto social|requerimento de empresario)/},
+ {k:"cnpj",g:"juridica",n:"Cartão CNPJ",val:1,re:/(cadastro nacional d[ae]s? pessoas? juridicas?|inscricao no cnpj|cartao (do )?cnpj|comprovante de inscricao.{0,30}cnpj)/},
+ {k:"doc_socios",g:"juridica",n:"Documento dos sócios ou do representante",re:/(cedula de identidade|documento de identificacao|carteira de identidade|procuracao)/},
+ {k:"cnd_federal",g:"fiscal",n:"Certidão federal (RFB/PGFN e INSS)",val:1,re:/(fazenda (publica )?(federal|nacional)|divida ativa da uniao|tributos federais|receita federal)/},
+ {k:"cnd_estadual",g:"fiscal",n:"Certidão estadual",val:1,re:/(fazenda (publica )?estadual|tributos estaduais|regularidade[^.]{0,60}estadual)/},
+ {k:"cnd_municipal",g:"fiscal",n:"Certidão municipal",val:1,re:/(fazenda (publica )?municipal|tributos municipais|regularidade[^.]{0,60}municipal)/},
+ {k:"fgts",g:"fiscal",n:"Certificado de regularidade do FGTS (CRF)",val:1,re:/(\bfgts\b|fundo de garantia)/},
+ {k:"cndt",g:"fiscal",n:"Certidão de débitos trabalhistas (CNDT)",val:1,re:/(\bcndt\b|debitos trabalhistas|justica do trabalho)/},
+ {k:"inscricao",g:"fiscal",n:"Inscrição estadual ou municipal / alvará",val:1,re:/(cadastro de contribuintes? (estadual|municipal)|inscricao (estadual|municipal)|alvara de (localizacao|funcionamento|licenca))/},
+ {k:"balanco",g:"economica",n:"Balanço patrimonial e demonstrações contábeis",val:1,re:/(balanco patrimonial|demonstracoes contabeis)/},
+ {k:"falencia",g:"economica",n:"Certidão negativa de falência e recuperação judicial",val:1,re:/(certidao negativa de (falencia|feitos sobre falencia)|falencia|recuperacao judicial|concordata)/},
+ {k:"indices",g:"economica",n:"Índices contábeis (LG, SG, LC) assinados pelo contador",val:1,re:/(liquidez geral|liquidez corrente|solvencia geral|indices contabeis|indices de liquidez)/},
+ {k:"capital",g:"economica",n:"Capital social ou patrimônio líquido mínimo",re:/(patrimonio liquido minimo|capital (social )?minimo|patrimonio liquido (nao inferior|de no minimo|igual ou superior))/},
+ {k:"atestado",g:"tecnica",n:"Atestado de capacidade técnica",multi:1,re:/(atestados? de capacidade tecnica|atestados? \(?s?\)? ?de aptidao|capacidade tecnic[ao].operacional|atestado\(s\)|atestados? fornecidos? por pessoa)/},
+ {k:"crea_cau",g:"tecnica",n:"Registro no CREA/CAU ou responsável técnico",val:1,re:/(\bcrea\b|\bcau\b|conselho regional de engenharia|conselho de arquitetura|responsavel tecnico|\bart\b.{0,20}\brrt\b)/},
+ {k:"cra",g:"tecnica",n:"Registro no CRA",val:1,re:/(\bcra\b|conselho regional de administracao)/},
+ {k:"cadastur",g:"tecnica",n:"Cadastur",val:1,re:/cadastur/},
+ {k:"sicaf",g:"tecnica",n:"SICAF ou certificado de registro cadastral (CRC)",val:1,re:/(\bsicaf\b|certificado de registro cadastral|\bcrc\b)/},
+ {k:"declaracoes",g:"outros",n:"Declarações (menor, idoneidade, fatos impeditivos, ME/EPP)",auto:1,re:/declaracao[^.]{0,120}(menor|inciso xxxiii|idone|impeditiv|microempresa|empresa de pequeno porte)/},
+ {k:"outros",g:"outros",n:"Outros documentos da empresa",multi:1}
+];
+const DOC_T=Object.fromEntries(DOC_TIPOS.map(t=>[t.k,t]));
+const LIC_FLAGS=[
+ ["visita","Visita técnica ou vistoria",/(visita tecnica|vistoria (tecnica|previa|ao local))/],
+ ["garantia_proposta","Garantia de proposta",/garantia de proposta/],
+ ["garantia_contrato","Garantia contratual",/garantia (de execucao|contratual|de cumprimento)/],
+ ["amostra","Amostra ou prova de conceito",/(apresentacao de amostras?|prova de conceito)/],
+ ["exclusivo_me","Exclusivo ou com cota para ME/EPP",/(exclusiv[oa][^.]{0,60}(microempresa|me\/epp|me e epp|empresas? de pequeno porte)|cota reservada)/],
+ ["consorcio","Trata de consórcio",/(participacao de consorcios?|empresas? em consorcio|reunidas em consorcio)/],
+ ["subcontratacao","Trata de subcontratação",/subcontrat/]];
+const edocList=()=>Object.entries(eGet("empresa_docs").itens).map(([id,d])=>({id,...d}));
+const in30=()=>{const x=new Date();x.setDate(x.getDate()+30);return iso(x);};
+// situação de um tipo de documento na base da empresa: ok | vence | vencido | falta | auto
+function docSit(k){const t=DOC_T[k];if(t&&t.auto)return"auto";const ds=edocList().filter(d=>d.tipo===k);if(!ds.length)return"falta";const ok=ds.filter(d=>!d.val||d.val>=TODAY);if(!ok.length)return"vencido";return ok.every(d=>d.val&&d.val<=in30())?"vence":"ok";}
+const SIT_PILL={ok:'<span class="pill ok"><i></i>Temos</span>',vence:'<span class="pill warn"><i></i>Temos · vence em até 30 dias</span>',vencido:'<span class="pill bad"><i></i>Vencido</span>',falta:'<span class="pill bad"><i></i>Não temos</span>',auto:'<span class="pill info"><i></i>Elaborar para o edital</span>'};
+
+/* ================= DOCUMENTOS DA EMPRESA ================= */
+function rEDocs(){const all=edocList();const tipos=DOC_TIPOS.filter(t=>!t.auto&&t.k!=="outros");const sit=tipos.map(t=>docSit(t.k));
+  $("#edKpis").innerHTML=[["Tipos com documento válido",sit.filter(s=>s==="ok"||s==="vence").length+" de "+tipos.length,""],["Faltando",sit.filter(s=>s==="falta").length,sit.includes("falta")?"warnb":""],["Vencidos",sit.filter(s=>s==="vencido").length,sit.includes("vencido")?"alert":""],["Vencem em até 30 dias",all.filter(d=>d.val&&d.val>=TODAY&&d.val<=in30()).length,""]].map(([l,v,c])=>`<div class="card kpi ${c}"><span class="label">${l}</span><div class="v num">${v}</div></div>`).join("");
+  $("#edList").innerHTML=DOC_GRUPOS.map(([g,gn])=>`<div class="card"><div class="card-h"><h2>${gn}</h2></div>${DOC_TIPOS.filter(t=>t.g===g).map(t=>{const ds=all.filter(d=>d.tipo===t.k).sort((a,b)=>(b.em||0)-(a.em||0));const s=docSit(t.k);
+      return `<div class="eddoc" style="align-items:flex-start"><div class="nm"><b>${esc(t.n)}</b>${ds.length?ds.map(d=>`<div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><span class="sub" style="flex:1;min-width:180px">${esc(d.nome||"arquivo")}${d.desc?" · "+esc(d.desc):""}${d.val?` · validade ${fd(d.val)}${d.val<TODAY?' <b style="color:var(--bad)">vencido</b>':""}`:""}</span><button class="btn sm" type="button" data-edv="${d.id}">Ver</button><button class="btn sm ghost" type="button" data-edx="${d.id}">Remover</button></div>`).join(""):`<span class="sub">${t.auto?"Feitas sob medida para cada edital; guarde aqui os modelos, se quiser.":"Nenhum arquivo anexado."}</span>`}</div>
+        ${t.auto&&!ds.length?SIT_PILL.auto:(t.k==="outros"?"":SIT_PILL[s==="auto"?"ok":s])}<button class="btn ${ds.length?"":"p"}" type="button" data-edadd="${t.k}">${ds.length?(t.multi?"Anexar outro":"Atualizar"):"Anexar"}</button></div>`;}).join("")}</div>`).join("");
+  $$("#edList [data-edadd]").forEach(b=>b.onclick=()=>eDocModal(b.dataset.edadd));
+  $$("#edList [data-edv]").forEach(b=>b.onclick=()=>{const d=eGet("empresa_docs").itens[b.dataset.edv];if(!d)return;if(/pdf/i.test(d.ftipo||"")||/\.pdf$/i.test(d.nome||""))openPdf((DOC_T[d.tipo]||{}).n||"Documento",d.url,d.nome);else window.open(d.url,"_blank","noopener");});
+  $$("#edList [data-edx]").forEach(b=>b.onclick=()=>confirmBox("Remover este documento?","Ele deixa de contar na análise das licitações.","Remover",async()=>{const c=eGet("empresa_docs");const it={...c.itens};delete it[b.dataset.edx];try{await eSet("empresa_docs",{...c,itens:it});toast("Documento removido");}catch(e){}}));}
+function eDocModal(k){const t=DOC_T[k];const m=modalHost();
+  m.innerHTML=`<div class="ovl center" style="z-index:70"><form class="modal" id="edF" role="dialog" aria-modal="true"><div><span class="label">Documento da empresa</span><h2 style="font-size:19px;margin-top:4px">${esc(t.n)}</h2></div>
+    <label class="f" for="edFile">Arquivo (PDF ou imagem, até 20 MB)<input type="file" id="edFile" accept="application/pdf,image/png,image/jpeg,image/webp" required></label>
+    <label class="f" for="edVal">Validade${t.val?"":" (se houver)"}<input type="date" id="edVal"></label>
+    <label class="f" for="edDesc">${k==="atestado"?"Objeto do atestado e quem emitiu":"Observação"}<input type="text" id="edDesc" maxlength="160" placeholder="${k==="atestado"?"Ex.: Produção do 39º Sonho de Natal · Prefeitura de Canela":"Opcional"}"></label>
+    <p class="err" id="edMsg" role="alert"></p><div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="edC">Cancelar</button><button class="btn p" type="submit" id="edOk">Anexar</button></div></form></div>`;
+  $("#edC").onclick=closeModal;$("#edF").onsubmit=async e=>{e.preventDefault();const f=$("#edFile").files[0];if(!f)return;const btn=$("#edOk");btn.disabled=true;$("#edMsg").textContent="Enviando…";
+    try{const up=await eUp(f);const c=eGet("empresa_docs");const it={...c.itens};if(!t.multi)Object.keys(it).forEach(id=>{if(it[id].tipo===k)delete it[id];});
+      it[eId()]={tipo:k,nome:f.name,url:up.url,sid:up.id,ftipo:up.tipo||"",val:$("#edVal").value||"",desc:$("#edDesc").value.trim(),em:Date.now(),por:(Store.user&&Store.user.email)||""};
+      await eSet("empresa_docs",{...c,itens:it});closeModal();toast("Documento anexado");}catch(x){btn.disabled=false;$("#edMsg").textContent=(x&&x.message)==="storage_off"?"Os anexos não estão disponíveis neste modo.":upMsg(x);}};}
+
+/* ================= LICITAÇÕES (PNCP) ================= */
+const PNCP="https://pncp.gov.br";
+const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const LIC_MOD=[["","Todas as modalidades"],["6","Pregão eletrônico"],["7","Pregão presencial"],["4","Concorrência eletrônica"],["5","Concorrência presencial"],["8","Dispensa"],["9","Inexigibilidade"],["3","Concurso"],["12","Credenciamento"]];
+const LIC_TERMOS=["decoração natalina","iluminação natalina","produção de eventos","sonorização e iluminação","locação de palco","figurinos","shows artísticos","projeto cultural","cenografia"];
+const LIC={res:[],total:0,pag:0,busy:false,q:"",err:"",ufs:new Set(),bulk:null};
+const licKey=it=>it.numero_controle_pncp||it.item_url;
+const licSaved=()=>eGet("empresa_lic").itens;
+const kSafe=k=>String(k).replace(/[^\w-]/g,"_");
+// aptidão de uma licitação analisada, cruzando com os documentos da empresa
+function licApt(sv){if(!sv||!sv.req)return{st:"nao",faltas:[],n:0};const ks=Object.keys(sv.req);const faltas=ks.filter(k=>["falta","vencido"].includes(docSit(k)));return{st:sv.semTexto?"ilegivel":(faltas.length?"pend":"apta"),faltas,n:ks.length};}
+const APT_PILL={nao:'<span class="pill"><i></i>Não analisada</span>',apta:'<span class="pill ok"><i></i>Temos todos os documentos</span>',pend:n=>`<span class="pill bad"><i></i>Falta(m) ${n} documento(s)</span>`,ilegivel:'<span class="pill warn"><i></i>Edital sem texto legível</span>'};
+async function pj(u){const r=await fetch(u,{headers:{accept:"application/json"}});if(r.status===204)return null;if(!r.ok)throw new Error("pncp_"+r.status);return r.json();}
+async function licBuscar(mais){if(LIC.busy)return;LIC.busy=true;LIC.err="";if(!mais){LIC.res=[];LIC.pag=0;LIC.total=0;}rLic();
+  try{let q=$("#lcQ").value.trim();LIC.q=q;if($("#lcExata").checked&&/\s/.test(q)&&!/"/.test(q))q='"'+q+'"';
+    const p=new URLSearchParams({q,tipos_documento:"edital",ordenacao:$("#lcOrd").value,pagina:String(LIC.pag+1),tam_pagina:"20"});const st=$("#lcSt").value;if(st)p.set("status",st);
+    if(LIC.ufs.size)p.set("ufs",[...LIC.ufs].join("|"));if($("#lcMod").value)p.set("modalidades",$("#lcMod").value);
+    const j=await pj(PNCP+"/api/search/?"+p.toString());LIC.pag++;LIC.total=(j&&j.total)||0;LIC.res=LIC.res.concat((j&&j.items)||[]);}
+  catch(e){LIC.err="Não foi possível consultar o PNCP agora. Tente de novo em instantes.";console.warn("pncp",e);}
+  LIC.busy=false;rLic();}
+function licFiltrados(){const ap=$("#lcApt").value;const vmin=+$("#lcVmin").value||0;const sv=licSaved();return LIC.res.filter(it=>{const s=sv[kSafe(licKey(it))];const a=licApt(s).st;
+    if(ap==="apta"&&a!=="apta")return false;if(ap==="pend"&&a!=="pend")return false;if(ap==="nao"&&a!=="nao"&&a!=="ilegivel")return false;if(ap==="track"&&!(s&&s.track))return false;
+    if(vmin&&(+it.valor_total_estimado||+it.valor_global||0)<vmin)return false;return true;});}
+function licCard(it,s){const a=licApt(s);const fim=it.data_fim_vigencia||it.data_fim_recebimento_propostas;const dias=fim?Math.ceil((new Date(fim)-new Date())/864e5):null;const val=+it.valor_total_estimado||+it.valor_global||0;const k=kSafe(licKey(it));
+  return `<div class="card lic" data-lic="${esc(k)}"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="label">${esc(it.municipio_nome||"")}${it.uf?"/"+esc(it.uf):""} · ${esc(it.modalidade_licitacao_nome||"")}</span>${a.st==="pend"?APT_PILL.pend(a.faltas.length):APT_PILL[a.st]}</div>
+    <h3 style="font-size:15.5px;margin:6px 0 2px">${esc(it.orgao_nome||"")}</h3><span class="sub">${esc(it.title||"")}${s&&s.track?' · <b style="color:var(--brand)">acompanhando</b>':""}</span>
+    <p style="margin:8px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(it.description||"")}</p>
+    <div class="row" style="gap:14px;flex-wrap:wrap"><span><span class="label">Valor estimado</span><br><b class="num">${val?money0(val):"não informado"}</b></span><span><span class="label">Propostas até</span><br><b class="num">${dHM(fim)}</b>${dias!=null?` <span class="chip ${dias<0?"":dias<=7?"w":"g"}">${dias<0?"encerrado":dias===0?"hoje":"em "+dias+" dia(s)"}</span>`:""}</span></div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm p" type="button" data-licopen="${esc(k)}">Abrir resumo</button><button class="btn sm" type="button" data-liclers="${esc(k)}">${s&&s.req?"Reler exigências":"Ler exigências"}</button><a class="btn sm ghost" href="${PNCP}/app/editais${esc((it.item_url||"").replace(/^\/compras/,""))}" target="_blank" rel="noopener">Ver no PNCP</a></div></div>`;}
+function rLic(){const host=$("#lcRes");if(!host)return;const sv=licSaved();const svL=Object.values(sv);
+  $("#lcKpis").innerHTML=[["Acompanhando",svL.filter(s=>s.track).length],["Com todos os documentos",svL.filter(s=>licApt(s).st==="apta").length],["Com documento faltando",svL.filter(s=>licApt(s).st==="pend").length],["Encerram em 7 dias",svL.filter(s=>s.track&&s.fim&&(new Date(s.fim)-new Date())/864e5<=7&&new Date(s.fim)>=new Date()).length]].map(([l,v])=>`<div class="card kpi"><span class="label">${l}</span><div class="v num">${v}</div></div>`).join("");
+  $("#lcUfs").innerHTML=UFS.map(u=>`<button type="button" class="chipb ${LIC.ufs.has(u)?"on":""}" data-uf="${u}">${u}</button>`).join("");
+  $$("#lcUfs [data-uf]").forEach(b=>b.onclick=()=>{LIC.ufs.has(b.dataset.uf)?LIC.ufs.delete(b.dataset.uf):LIC.ufs.add(b.dataset.uf);rLic();});
+  const list=licFiltrados();const semAn=list.filter(it=>!(sv[kSafe(licKey(it))]||{}).req).length;
+  $("#lcInfo").innerHTML=LIC.busy&&!LIC.res.length?"Consultando o PNCP…":LIC.err?`<span style="color:var(--bad)">${LIC.err}</span>`:(LIC.pag?`${LIC.total.toLocaleString("pt-BR")} edital(is) no PNCP para esta busca · ${LIC.res.length} carregado(s) · ${list.length} após os filtros`:"Escolha um termo e clique em Buscar.");
+  $("#lcBulk").hidden=!semAn||!!LIC.bulk;$("#lcBulk").textContent=`Ler exigências dos ${semAn} não analisados`;
+  $("#lcBulkSt").textContent=LIC.bulk?`Lendo editais: ${LIC.bulk.i} de ${LIC.bulk.n}…`:"";
+  host.innerHTML=list.length?list.map(it=>licCard(it,sv[kSafe(licKey(it))])).join(""):(LIC.pag&&!LIC.busy?`<div class="empty" style="grid-column:1/-1">Nenhum edital com estes filtros.</div>`:"");
+  $("#lcMais").hidden=!(LIC.res.length<LIC.total)||LIC.busy;
+  $$("#lcRes [data-licopen]").forEach(b=>b.onclick=()=>licAbrir(b.dataset.licopen));
+  $$("#lcRes [data-liclers]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Lendo o edital…";const it=LIC.res.find(x=>kSafe(licKey(x))===b.dataset.liclers);try{await licAnalisar(it);toast("Exigências lidas");}catch(e){toast("Não foi possível ler este edital.",true);}rLic();});
+  // acompanhadas
+  const tr=svL.filter(s=>s.track).sort((a,b)=>String(a.fim||"").localeCompare(String(b.fim||"")));
+  $("#lcTrack").hidden=!tr.length;$("#lcTrack").innerHTML=tr.length?`<div class="card-h"><h2>Acompanhando</h2><span class="label">${tr.length} licitação(ões)</span></div><div class="tw"><table><thead><tr><th>Órgão</th><th>Objeto</th><th class="r">Valor</th><th>Propostas até</th><th>Documentos</th><th>Decisão</th></tr></thead><tbody>${tr.map(s=>{const a=licApt(s);return `<tr class="click" data-licopen="${esc(s.k)}"><td><b>${esc(s.org||"")}</b><span class="sub">${esc(s.mun||"")}${s.uf?"/"+esc(s.uf):""}</span></td><td>${esc((s.o||"").slice(0,110))}</td><td class="r num">${s.val?money0(s.val):"—"}</td><td class="mono">${dHM(s.fim)}</td><td>${a.st==="pend"?APT_PILL.pend(a.faltas.length):APT_PILL[a.st]}</td><td>${esc({participar:"Participar",avaliar:"Em avaliação",descartar:"Descartada"}[s.dec]||"Em avaliação")}</td></tr>`;}).join("")}</tbody></table></div>`:"";
+  $$("#lcTrack [data-licopen]").forEach(r=>r.onclick=()=>licAbrir(r.dataset.licopen));}
+const licParts=url=>{const m=/\/compras\/(\d+)\/(\d+)\/(\d+)/.exec(url||"");return m?{cnpj:m[1],ano:m[2],seq:m[3]}:null;};
+function licBase(it,old){return {k:kSafe(licKey(it)),t:it.title||"",o:(it.description||"").slice(0,400),org:it.orgao_nome||"",mun:it.municipio_nome||"",uf:it.uf||"",mod:it.modalidade_licitacao_nome||"",val:+it.valor_total_estimado||+it.valor_global||0,fim:it.data_fim_vigencia||it.data_fim_recebimento_propostas||"",url:it.item_url||"",track:!!(old&&old.track),dec:(old&&old.dec)||"",nota:(old&&old.nota)||""};}
+async function licSave(rec){const c=eGet("empresa_lic");let it={...c.itens,[rec.k]:rec};const ks=Object.keys(it);if(ks.length>250){ks.filter(k=>!it[k].track).sort((a,b)=>(it[a].em||0)-(it[b].em||0)).slice(0,ks.length-250).forEach(k=>delete it[k]);}await eSet("empresa_lic",{...c,itens:it});}
+// leitura automática: baixa o edital do PNCP, extrai o texto e procura as exigências de habilitação
+async function pdfTexto(buf,maxPag){const lib=await loadPdfjs();const pdf=await lib.getDocument({data:buf,cMapUrl:"assets/pdfjs/cmaps/",cMapPacked:true,standardFontDataUrl:"assets/pdfjs/standard_fonts/",wasmUrl:"assets/pdfjs/wasm/",isEvalSupported:false}).promise;const pags=[];const n=Math.min(pdf.numPages,maxPag||220);
+  for(let i=1;i<=n;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();pags.push(tc.items.map(x=>x.str).join(" "));pg.cleanup();}try{pdf.destroy();}catch(e){}return pags;}
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ");
+function licDetectar(pags){const req={},flags={};const P=pags.map(norm);
+  DOC_TIPOS.forEach(t=>{if(!t.re)return;for(let i=0;i<P.length;i++){if(t.re.test(P[i])){req[t.k]=i+1;break;}}});
+  LIC_FLAGS.forEach(([k,,re])=>{for(let i=0;i<P.length;i++){if(re.test(P[i])){flags[k]=i+1;break;}}});
+  const all=P.join(" ");const pz=(re)=>{const m=re.exec(all);return m?m[1]:"";};
+  const prazos={recurso:pz(/recurso[^.]{0,220}?(\d{1,2}) ?(?:\([a-z ]+\))? ?dias? uteis/)||pz(/(\d{1,2}) ?(?:\([a-z ]+\))? ?dias? uteis[^.]{0,120}recurso/),impugnacao:pz(/impugna[^.]{0,220}?(\d{1,2}) ?(?:\([a-z ]+\))? ?dias? uteis/)||pz(/(\d{1,2}) ?(?:\([a-z ]+\))? ?dias? uteis[^.]{0,160}impugna/)};
+  return{req,flags,prazos};}
+async function licAnalisar(it){const pt=licParts(it.item_url||it.url);if(!pt)throw new Error("sem_url");const old=licSaved()[kSafe(licKey(it))];
+  const arqs=(await pj(`${PNCP}/api/pncp/v1/orgaos/${pt.cnpj}/compras/${pt.ano}/${pt.seq}/arquivos`))||[];
+  const ord=arqs.filter(a=>a.statusAtivo!==false).sort((a,b)=>{const w=x=>/edital/i.test(x.tipoDocumentoNome||x.titulo||"")?0:/termo de refer/i.test(x.tipoDocumentoNome||x.titulo||"")?1:2;return w(a)-w(b);}).slice(0,4);
+  let pags=[],lidos=[],pulados=0;
+  for(const a of ord){try{const r=await fetch(a.url||a.uri);if(!r.ok){pulados++;continue;}const buf=await r.arrayBuffer();if(buf.byteLength>40*1024*1024){pulados++;continue;}const h=new Uint8Array(buf.slice(0,5));if(String.fromCharCode(...h)!=="%PDF-"){pulados++;continue;}const tx=await pdfTexto(buf,220);pags=pags.concat(tx);lidos.push(a.titulo||a.tipoDocumentoNome||"arquivo");}catch(e){pulados++;console.warn("arquivo pncp",e);}}
+  const chars=pags.reduce((n,p)=>n+p.length,0);const det=licDetectar(pags);
+  const rec={...(it.numero_controle_pncp||it.item_url?licBase(it,old):old),req:det.req,flags:det.flags,prazos:det.prazos,lidos,pulados,nArq:arqs.length,semTexto:chars<800,pagsLidas:pags.length,em:Date.now()};
+  if(old){rec.track=!!old.track;rec.dec=old.dec||"";rec.nota=old.nota||"";}await licSave(rec);return rec;}
+async function licBulk(){const sv=licSaved();const fila=licFiltrados().filter(it=>!(sv[kSafe(licKey(it))]||{}).req);LIC.bulk={i:0,n:fila.length};rLic();
+  for(const it of fila){if(!LIC.bulk)break;LIC.bulk.i++;$("#lcBulkSt").textContent=`Lendo editais: ${LIC.bulk.i} de ${LIC.bulk.n}…`;try{await licAnalisar(it);}catch(e){console.warn(e);}}LIC.bulk=null;rLic();toast("Leitura concluída");}
+async function licAbrir(k){const sv0=licSaved()[k];const it=LIC.res.find(x=>kSafe(licKey(x))===k)||(sv0?{item_url:sv0.url,title:sv0.t,description:sv0.o,orgao_nome:sv0.org,municipio_nome:sv0.mun,uf:sv0.uf,modalidade_licitacao_nome:sv0.mod,valor_total_estimado:sv0.val,data_fim_vigencia:sv0.fim,numero_controle_pncp:null}:null);if(!it)return;
+  const pt=licParts(it.item_url);const m=modalHost();const ext={det:null,arqs:null,itens:null,err:""};
+  const draw=()=>{const s=licSaved()[k];const a=licApt(s);const d=ext.det||{};const val=+d.valorTotalEstimado||+it.valor_total_estimado||0;
+    const reqHtml=s&&s.req?(s.semTexto?`<div class="note">Os arquivos deste edital não têm texto legível (PDF escaneado ou outro formato). Abra o edital abaixo e confira a habilitação.</div>`:
+      DOC_GRUPOS.map(([g,gn])=>{const ks=Object.keys(s.req).filter(q=>(DOC_T[q]||{}).g===g);if(!ks.length)return"";return `<div style="margin-top:10px"><span class="label">${gn}${g==="fiscal"?" · ME/EPP pode regularizar depois de declarada vencedora (LC 123, art. 43)":""}</span>${ks.map(q=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(DOC_T[q].n)} <span class="sub" style="display:inline">· citado na pág. ${s.req[q]}</span></span>${SIT_PILL[docSit(q)]}</div>`).join("")}</div>`;}).join("")
+      +`<div style="margin-top:12px"><span class="label">Outros pontos do edital</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${LIC_FLAGS.filter(f=>s.flags&&s.flags[f[0]]).map(f=>`<span class="chip w">${f[1]} · pág. ${s.flags[f[0]]}</span>`).join("")||'<span class="sub">Nenhum ponto de atenção encontrado.</span>'}</div>
+        <p class="sub" style="margin-top:8px">Prazo de recurso: <b>${s.prazos&&s.prazos.recurso?s.prazos.recurso+" dias úteis (lido no edital)":"não localizado; pela Lei 14.133 são 3 dias úteis"}</b> · Impugnação: <b>${s.prazos&&s.prazos.impugnacao?"até "+s.prazos.impugnacao+" dias úteis antes da abertura (lido no edital)":"não localizado; pela Lei 14.133, até 3 dias úteis antes da abertura"}</b></p></div>
+        <p class="sub" style="margin-top:8px">Leitura automática por palavras-chave em ${s.pagsLidas||0} página(s) de: ${esc((s.lidos||[]).join(", ")||"—")}${s.pulados?` · ${s.pulados} arquivo(s) não lido(s)`:""}. Confira no edital antes de decidir.</p>`):`<p class="sub">Clique em “Ler exigências” para o sistema abrir o edital e listar os documentos de habilitação.</p>`;
+    m.innerHTML=`<div class="ovl" style="z-index:65"><div class="drawer" style="width:min(860px,100%)" role="dialog" aria-modal="true">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><span class="label">${esc(it.municipio_nome||d.unidadeOrgao&&d.unidadeOrgao.municipioNome||"")}${it.uf?"/"+esc(it.uf):""} · ${esc(it.modalidade_licitacao_nome||d.modalidadeNome||"")}</span><h2 style="font-size:21px;margin-top:4px">${esc(it.orgao_nome||"")}</h2><span class="sub">${esc(it.title||"")}${d.processo?" · processo "+esc(d.processo):""}</span></div><button class="btn sm ghost" type="button" id="lxClose">Fechar</button></div>
+      <p>${esc(d.objetoCompra||it.description||"")}</p>
+      <div class="grid g4"><div class="kpi"><span class="label">Valor estimado</span><div class="v num" style="font-size:19px">${val?money(val):(d.orcamentoSigilosoDescricao&&/sigil/i.test(d.orcamentoSigilosoDescricao)&&!/n[aã]o/i.test(d.orcamentoSigilosoDescricao)?"Sigiloso":"Não informado")}</div></div><div class="kpi"><span class="label">Abertura das propostas</span><div class="v num" style="font-size:19px">${dHM(d.dataAberturaProposta||it.data_inicio_vigencia)}</div></div><div class="kpi"><span class="label">Encerramento</span><div class="v num" style="font-size:19px">${dHM(d.dataEncerramentoProposta||it.data_fim_vigencia)}</div></div><div class="kpi"><span class="label">Disputa</span><div class="v" style="font-size:15px">${esc(d.modoDisputaNome||it.modo_disputa_nome||"—")}</div><div class="s">${esc(it.criterio_julgamento_nome||"")}${d.srp?" · registro de preços":""}</div></div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sm" href="${PNCP}/app/editais${esc((it.item_url||"").replace(/^\/compras/,""))}" target="_blank" rel="noopener">Página no PNCP</a>${d.linkSistemaOrigem?`<a class="btn sm" href="${esc(d.linkSistemaOrigem)}" target="_blank" rel="noopener">Sistema da disputa</a>`:""}<span class="sub">Situação: ${esc(d.situacaoCompraNome||it.situacao_nome||"—")}${d.amparoLegal&&d.amparoLegal.nome?" · "+esc(d.amparoLegal.nome):""}</span></div>
+      <div class="card"><div class="card-h"><h2>Documentos exigidos × documentos da empresa</h2><span class="row" style="gap:8px">${a.st==="pend"?APT_PILL.pend(a.faltas.length):APT_PILL[a.st]}<button class="btn sm p" type="button" id="lxLer">${s&&s.req?"Reler":"Ler exigências"}</button></span></div>${reqHtml}</div>
+      <div class="card"><div class="card-h"><h2>Arquivos do edital</h2><span class="label">${ext.arqs?ext.arqs.length+" arquivo(s)":"carregando…"}</span></div>${(ext.arqs||[]).map((f,i)=>`<div class="eddoc"><div class="nm"><b>${esc(f.titulo||"Arquivo")}</b><span class="sub">${esc(f.tipoDocumentoNome||"")}${f.dataPublicacaoPncp?" · "+dBR(f.dataPublicacaoPncp):""}</span></div><button class="btn sm p" type="button" data-lxread="${i}">Ler aqui</button><a class="btn sm" href="${esc(f.url||f.uri)}" target="_blank" rel="noopener">Baixar</a></div>`).join("")||(ext.arqs?'<div class="empty">Nenhum arquivo publicado no PNCP.</div>':"")}</div>
+      <div class="card"><div class="card-h"><h2>Itens</h2><span class="label">${ext.itens?ext.itens.length+(ext.itens.length>=30?"+":"")+" item(ns)":"carregando…"}</span></div>${ext.itens&&ext.itens.length?`<div class="tw"><table><thead><tr><th>Nº</th><th>Descrição</th><th class="r">Qtd.</th><th class="r">Unitário</th><th class="r">Total</th></tr></thead><tbody>${ext.itens.map(x=>`<tr><td class="mono">${x.numeroItem}</td><td>${esc((x.descricao||"").slice(0,220))}</td><td class="r num">${(+x.quantidade||0).toLocaleString("pt-BR")} ${esc(x.unidadeMedida||"")}</td><td class="r num">${+x.valorUnitarioEstimado?money(x.valorUnitarioEstimado):"—"}</td><td class="r num">${+x.valorTotal?money(x.valorTotal):"—"}</td></tr>`).join("")}</tbody></table></div>`:(ext.itens?'<div class="empty">Itens não informados.</div>':"")}</div>
+      <div class="card"><div class="card-h"><h2>Decisão da empresa</h2></div><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="row" style="gap:6px"><input type="checkbox" id="lxTrack" ${s&&s.track?"checked":""}> Acompanhar esta licitação</label><label class="f" style="min-width:170px">Decisão<select id="lxDec">${[["avaliar","Em avaliação"],["participar","Participar"],["descartar","Descartar"]].map(([v,l])=>`<option value="${v}" ${(s&&s.dec||"avaliar")===v?"selected":""}>${l}</option>`).join("")}</select></label><label class="f" style="flex:1;min-width:220px">Anotação<input type="text" id="lxNota" maxlength="200" value="${esc(s&&s.nota||"")}" placeholder="Ex.: pedir atestado de sonorização até 05/01"></label><button class="btn p" type="button" id="lxSave">Salvar</button></div></div>
+      ${ext.err?`<p class="err">${ext.err}</p>`:""}</div></div>`;
+    $("#lxClose").onclick=closeModal;
+    $("#lxLer").onclick=async()=>{const b=$("#lxLer");b.disabled=true;b.textContent="Lendo o edital…";try{await licAnalisar(it.numero_controle_pncp||it.item_url?{...it,numero_controle_pncp:it.numero_controle_pncp||(sv0&&sv0.k)}:it);}catch(e){toast("Não foi possível ler este edital.",true);}draw();};
+    $$("#mHost [data-lxread]").forEach(b=>b.onclick=()=>{const f=ext.arqs[+b.dataset.lxread];openPdf(f.titulo||"Edital",f.url||f.uri,(f.titulo||"edital")+".pdf");});
+    $("#lxSave").onclick=async()=>{const s2=licSaved()[k];const rec={...(s2||licBase(it,null)),k,track:$("#lxTrack").checked,dec:$("#lxDec").value,nota:$("#lxNota").value.trim()};if(!rec.em)rec.em=Date.now();try{await licSave(rec);toast("Salvo");draw();}catch(e){}};};
+  draw();
+  if(pt){const base=`${PNCP}/api/pncp/v1/orgaos/${pt.cnpj}/compras/${pt.ano}/${pt.seq}`;
+    pj(`${PNCP}/api/consulta/v1/orgaos/${pt.cnpj}/compras/${pt.ano}/${pt.seq}`).then(d=>{ext.det=d||{};}).catch(()=>{}).finally(()=>{if($("#lxClose"))draw();});
+    pj(base+"/arquivos").then(a=>{ext.arqs=(a||[]).filter(x=>x.statusAtivo!==false);}).catch(()=>{ext.arqs=[];}).finally(()=>{if($("#lxClose"))draw();});
+    pj(base+"/itens?pagina=1&tamanhoPagina=30").then(a=>{ext.itens=a||[];}).catch(()=>{ext.itens=[];}).finally(()=>{if($("#lxClose"))draw();});}}
+function licInit(){if(licInit.ok)return;licInit.ok=true;
+  $("#lcMod").innerHTML=LIC_MOD.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  $("#lcTermos").innerHTML=LIC_TERMOS.map(t=>`<button type="button" class="chipb" data-termo="${esc(t)}">${esc(t)}</button>`).join("");
+  $$("#lcTermos [data-termo]").forEach(b=>b.onclick=()=>{$("#lcQ").value=b.dataset.termo;licBuscar(false);});
+  $("#lcForm").onsubmit=e=>{e.preventDefault();licBuscar(false);};$("#lcMais").onclick=()=>licBuscar(true);
+  ["#lcApt","#lcVmin"].forEach(s=>$(s).oninput=()=>rLic());$("#lcBulk").onclick=()=>licBulk();}
+function rLicView(){licInit();rLic();}
+
+/* ================= FINANCEIRO GERAL DA EMPRESA ================= */
+const FIN_CATS=["Contador","Advogado","Licenças e sistemas","Funcionários","Pró-labore","Impostos e taxas","Aluguel e estrutura","Marketing","Viagens","Bancos e tarifas","Outros"];
+const MESN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+let finAno=+TODAY.slice(0,4);
+const finList=()=>Object.entries(eGet("empresa_fin").itens).map(([id,x])=>({id,...x}));
+function finProjetos(){return FICHAS_ORDEM.map(pid=>comProjeto(pid,()=>{const P=PROJ;const t=totals();const v=P.vigencia||{};const ds=payList().map(p=>p.data).concat(contrList().map(c=>c.data)).filter(Boolean).sort();const ano=+P.ano||+((v.ini||ds[0]||v.fim||TODAY).slice(0,4));
+    const custo=r2(t.prev+t.imp+t.multas);return{pid,nome:P.nome||P.curto||pid,contratante:P.contratante||"",ano,ref:!!P.tetoReferencia,status:P.status||"execucao",receita:TETO,custo,res:r2(TETO-custo),pago:t.pago,imp:t.imp,multas:t.multas,nC:contrList().length};}));}
+function rEFin(){const ps=finProjetos();const anos=[...new Set([finAno,+TODAY.slice(0,4),...ps.map(p=>p.ano),...finList().map(x=>+String(x.d).slice(0,4))])].filter(Boolean).sort();
+  $("#efAno").innerHTML=anos.map(a=>`<option ${a===finAno?"selected":""}>${a}</option>`).join("");$("#efAno").onchange=e=>{finAno=+e.target.value;rEFin();};
+  const pA=ps.filter(p=>p.ano===finAno);const ls=finList().filter(x=>+String(x.d).slice(0,4)===finAno).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  const ent=r2(ls.filter(x=>x.tipo==="entrada").reduce((a,x)=>a+(+x.v||0),0)),sai=r2(ls.filter(x=>x.tipo!=="entrada").reduce((a,x)=>a+(+x.v||0),0)),resP=r2(pA.reduce((a,p)=>a+p.res,0)),total=r2(resP+ent-sai);
+  const sg=v=>`<b class="num" style="color:${v<0?"var(--bad)":"var(--ok)"}">${v<0?"− ":""}${money(Math.abs(v))}</b>`;
+  $("#efKpis").innerHTML=[["Resultado previsto dos projetos",money0(resP),`${pA.length} projeto(s) em ${finAno}`,resP<0?"alert":""],["Outras entradas",money0(ent),`${ls.filter(x=>x.tipo==="entrada").length} lançamento(s)`,""],["Despesas gerais",money0(sai),`${ls.filter(x=>x.tipo!=="entrada").length} lançamento(s)`,""],[`Resultado da empresa em ${finAno}`,(total<0?"− ":"")+money0(Math.abs(total)),"projetos + entradas − despesas gerais",total<0?"alert":""]].map(([l,v,s,c])=>`<div class="card kpi ${c}"><span class="label">${l}</span><div class="v num">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("#efProj").innerHTML=pA.length?`<div class="tw"><table><thead><tr><th>Projeto</th><th class="r">Receita do contrato</th><th class="r">Custos previstos</th><th class="r">Lucro ou prejuízo previsto</th><th class="r">Já pago</th><th></th></tr></thead><tbody>${pA.map(p=>`<tr><td><b>${esc(p.nome)}</b><span class="sub">${esc(p.contratante)} · ${esc(ST_PROJ[p.status]||"")}${p.ref?" · receita pelo valor de referência do edital":""}${p.nC?"":' · <b style="color:var(--warn)">sem custos lançados ainda: o resultado vai cair conforme os contratados forem cadastrados</b>'}</span></td><td class="r num">${money(p.receita)}</td><td class="r num">${money(p.custo)}<span class="sub">impostos ${money0(p.imp)}${p.multas?" · multas "+money0(p.multas):""}</span></td><td class="r">${sg(p.res)}</td><td class="r num">${money(p.pago)}</td><td><button class="btn sm ghost" type="button" data-efgo="${esc(p.pid)}">Abrir financeiro</button></td></tr>`).join("")}<tr><td><b>Total dos projetos</b></td><td class="r num"><b>${money(pA.reduce((a,p)=>a+p.receita,0))}</b></td><td class="r num"><b>${money(pA.reduce((a,p)=>a+p.custo,0))}</b></td><td class="r">${sg(resP)}</td><td class="r num"><b>${money(pA.reduce((a,p)=>a+p.pago,0))}</b></td><td></td></tr></tbody></table></div>`:`<div class="empty">Nenhum projeto com competência em ${finAno}.</div>`;
+  $$("#efProj [data-efgo]").forEach(b=>b.onclick=()=>{setAtivo(b.dataset.efgo);location.hash="planilha";});
+  // planilha anual por mês
+  const M=MESN.map((n,i)=>{const mm=String(i+1).padStart(2,"0");const xs=ls.filter(x=>String(x.d).slice(5,7)===mm);const e=r2(xs.filter(x=>x.tipo==="entrada").reduce((a,x)=>a+(+x.v||0),0)),s=r2(xs.filter(x=>x.tipo!=="entrada").reduce((a,x)=>a+(+x.v||0),0));return{n,e,s};});
+  const mx=Math.max(1,...M.map(m=>Math.max(m.e,m.s)));
+  $("#efAnual").innerHTML=`<div class="tw"><table><thead><tr><th>Mês</th><th class="r">Entradas gerais</th><th class="r">Despesas gerais</th><th class="r">Saldo do mês</th><th style="width:34%">Despesas</th></tr></thead><tbody>${M.map(m=>`<tr><td>${m.n}/${String(finAno).slice(2)}</td><td class="r num">${m.e?money(m.e):"—"}</td><td class="r num">${m.s?money(m.s):"—"}</td><td class="r">${m.e||m.s?sg(r2(m.e-m.s)):"—"}</td><td><span class="bar" style="display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${(m.s/mx*100).toFixed(1)}%;background:var(--brand)"></i></span></td></tr>`).join("")}<tr><td><b>Ano</b></td><td class="r num"><b>${money(ent)}</b></td><td class="r num"><b>${money(sai)}</b></td><td class="r">${sg(r2(ent-sai))}</td><td></td></tr></tbody></table></div>`;
+  const cats={};ls.filter(x=>x.tipo!=="entrada").forEach(x=>{cats[x.cat||"Outros"]=r2((cats[x.cat||"Outros"]||0)+(+x.v||0));});const cs=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const cm=Math.max(1,...cs.map(c=>c[1]));
+  $("#efCats").innerHTML=cs.length?cs.map(([c,v])=>`<div class="row" style="gap:10px;padding:5px 0"><span style="width:150px;flex:none">${esc(c)}</span><span style="flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${(v/cm*100).toFixed(1)}%;background:var(--brand);border-radius:0 5px 5px 0"></i></span><b class="num" style="width:120px;text-align:right;flex:none">${money(v)}</b></div>`).join(""):`<div class="empty">Sem despesas gerais em ${finAno}.</div>`;
+  $("#efList").innerHTML=ls.length?`<div class="tw"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="r">Valor</th><th></th></tr></thead><tbody>${ls.map(x=>`<tr><td class="mono">${fd(x.d)}</td><td>${esc(x.desc||"")}</td><td>${esc(x.cat||"")}</td><td>${x.tipo==="entrada"?'<span class="chip g">Entrada</span>':'<span class="chip">Saída</span>'}</td><td class="r num"><b>${money(x.v)}</b></td><td><button class="btn sm ghost" type="button" data-efx="${x.id}">Excluir</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Nenhum lançamento geral em ${finAno}. Cadastre acima contador, licenças, pró-labore e demais gastos sem projeto.</div>`;
+  $$("#efList [data-efx]").forEach(b=>b.onclick=()=>confirmBox("Excluir este lançamento?","Ele sai da planilha anual da empresa.","Excluir",async()=>{const c=eGet("empresa_fin");const it={...c.itens};delete it[b.dataset.efx];try{await eSet("empresa_fin",{...c,itens:it});toast("Lançamento excluído");}catch(e){}}));
+  if(!rEFin.ok){rEFin.ok=true;$("#efCat").innerHTML=FIN_CATS.map(c=>`<option>${c}</option>`).join("");$("#efD").value=TODAY;
+    $("#efForm").onsubmit=async e=>{e.preventDefault();const v=r2(+String($("#efV").value).replace(",","."));const d=$("#efD").value;if(!(v>0)||!d){$("#efMsg").textContent="Informe a data e um valor maior que zero.";return;}$("#efMsg").textContent="";
+      const n=Math.max(1,Math.min(24,+$("#efRep").value||1));const c=eGet("empresa_fin");const it={...c.itens};const [y,mo,da]=d.split("-").map(Number);
+      for(let i=0;i<n;i++){const dt=new Date(y,mo-1+i,1);const last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(da,last));it[eId()+i]={d:iso(dt),tipo:$("#efTipo").value,cat:$("#efCat").value,desc:$("#efDesc").value.trim()+(n>1?` (${i+1}/${n})`:""),v,em:Date.now(),por:(Store.user&&Store.user.email)||""};}
+      try{await eSet("empresa_fin",{...c,itens:it});toast(n>1?`${n} lançamentos criados`:"Lançamento criado");$("#efDesc").value="";$("#efV").value="";$("#efRep").value="1";finAno=y;}catch(x){}};
+    $("#efCsv").onclick=()=>{const ps2=finProjetos().filter(p=>p.ano===finAno);const l2=finList().filter(x=>+String(x.d).slice(0,4)===finAno).sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+      saveCsv(`alternativa-cultural_financeiro-geral_${finAno}.csv`,[["Tipo de linha","Data","Descrição","Categoria","Entrada","Saída","Resultado"],...ps2.map(p=>["Projeto","",p.nome,p.contratante,num(p.receita),num(p.custo),num(p.res)]),...l2.map(x=>["Lançamento geral",fd(x.d),x.desc||"",x.cat||"",x.tipo==="entrada"?num(x.v):"",x.tipo!=="entrada"?num(x.v):"",num(x.tipo==="entrada"?x.v:-x.v)])]);};}}
+
 setAtivo(LEGADO,true);show();initStore();
 })();
 </script>

@@ -39,7 +39,8 @@ service cloud.firestore {
     match /contratados/{id} { allow read: if membro('sonho-natal-2026'); allow write: if edita('sonho-natal-2026', ['contratados', 'programacao', 'riders']); }
     match /pagamentos/{id}  { allow read: if valores('sonho-natal-2026'); allow write: if edita('sonho-natal-2026', ['financeiro']) && valores('sonho-natal-2026'); }
     match /ocorrencias/{id} { allow read: if membro('sonho-natal-2026'); allow write: if edita('sonho-natal-2026', ['ocorrencias']); }
-    match /config/{id}      { allow read: if leConfig('sonho-natal-2026', id); allow write: if gravaConfig('sonho-natal-2026', id); }
+    // config/empresa_* = dados da empresa (documentos, financeiro geral, licitações): só administradores
+    match /config/{id}      { allow read: if id.matches('empresa_.*') ? admin() : leConfig('sonho-natal-2026', id); allow write: if id.matches('empresa_.*') ? admin() : gravaConfig('sonho-natal-2026', id); }
 
     // ---- Demais projetos: cada um isolado no próprio caminho ----
     match /projetos/{pid}/contratados/{id} { allow read: if membro(pid); allow write: if edita(pid, ['contratados', 'programacao', 'riders']); }
