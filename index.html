@@ -311,6 +311,7 @@ label.f .hint{font-weight:400;font-size:12px;color:var(--muted)}
 .dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .chipb{border:1.5px solid var(--line);background:var(--bg1);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chipb.on{background:#011F67;border-color:#011F67;color:#fff}.chipb:hover{border-color:#011F67}
+.mapa{padding:0;overflow:hidden;display:flex;flex-direction:column}.mapa .capa{aspect-ratio:16/9;background:#0A2C82 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px}.mapa .corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.mapa .corpo>.row:last-child{margin-top:auto;padding-top:6px}
 .licgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.card.lic{display:flex;flex-direction:column}.card.lic>.row:last-child{margin-top:auto;padding-top:10px}
 .pay .pdate{display:flex;flex-direction:column;gap:1px}.pay .pdate b{font-family:Montserrat,system-ui,sans-serif;font-size:19px;line-height:1.15;color:#011F67;font-weight:800}.pay .pdate b i{font-style:normal;font-weight:600;font-size:14px}
 .nfok{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--ok-tint);border:1.5px solid var(--ok);color:var(--ok);font-weight:700}
@@ -456,6 +457,12 @@ td .seg button{padding:6px 9px;font-size:12.5px;white-space:nowrap}
     </div>
     <div class="grid g5" id="projKpis"></div>
     <div class="proj-grid" id="projGrid"></div>
+  </section>
+  <section class="view" id="v-mapas-3d">
+    <div class="topbar"><div><h1>Mapas 3D</h1><p>Projetos de mapeamento e maquete 3D de cidades: a praça ou a rua recriada, com a decoração montada peça por peça para apresentar às prefeituras.</p></div>
+      <div class="row"><button class="btn p" type="button" id="mpNovo">Novo mapa</button></div></div>
+    <div class="grid g4" id="mpKpis"></div>
+    <div class="licgrid" id="mpList"></div>
   </section>
   <section class="view" id="v-licitacoes">
     <div class="topbar"><div><h1>Licitações</h1><p>Busca ao vivo no Portal Nacional de Contratações Públicas (PNCP). O sistema lê o edital e cruza as exigências de habilitação com os documentos da empresa.</p></div></div>
@@ -1241,16 +1248,16 @@ function rProjetos(){const ids=FICHAS_ORDEM.filter(pid=>acc(pid));const admin=do
 /* ================= NAVEGAÇÃO ================= */
 const NAV=[["painel","Painel"],["contratados","Contratados"],["planilha","Financeiro","fin"],["programacao","Programação"],["riders","Riders"],["documentos","Documentos"],["ocorrencias","Ocorrências"],["relatorios","Relatórios"],["edital","Edital"],["usuarios","Usuários","adm"]];
 const ICON={"projetos": "<rect x=\"3\" y=\"3\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"13.5\" y=\"3\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"3\" y=\"13.5\" width=\"7.5\" height=\"7.5\" rx=\"2\"/><rect x=\"13.5\" y=\"13.5\" width=\"7.5\" height=\"7.5\" rx=\"2\"/>", "painel": "<path d=\"M3.5 18a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 18l4.2-5.2\"/><path d=\"M3.5 18h17\"/>", "contratados": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8\"/><path d=\"M18 14.8c1.9.7 3.1 2.5 3.5 5.2\"/>", "planilha": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M3 10h18\"/><path d=\"M7 15h4\"/>", "programacao": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 10h17\"/><path d=\"M9 15l2 2 4-4\"/>", "riders": "<path d=\"M5 3v18M12 3v18M19 3v18\"/><rect x=\"3\" y=\"6\" width=\"4\" height=\"3.5\" rx=\"1\"/><rect x=\"10\" y=\"13\" width=\"4\" height=\"3.5\" rx=\"1\"/><rect x=\"17\" y=\"9\" width=\"4\" height=\"3.5\" rx=\"1\"/>", "documentos": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "ocorrencias": "<path d=\"M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9.5v4.5M12 17.3v.2\"/>", "relatorios": "<path d=\"M3 20.5h18\"/><path d=\"M6.5 20.5v-7M11.5 20.5V5M16.5 20.5v-10\"/>", "edital": "<path d=\"M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5z\"/><path d=\"M20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z\"/>", "usuarios": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3M14.5 8.5l2 2\"/>"};
-ICON["licitacoes"]='<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5h5M10.5 8v5"/>';ICON["empresa-docs"]='<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h4l2 2.5h7A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M9 13l2 2 4-4"/>';ICON["empresa-fin"]='<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>';
+ICON["mapas-3d"]='<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.500M12 12v9"/>';ICON["licitacoes"]='<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5h5M10.5 8v5"/>';ICON["empresa-docs"]='<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h4l2 2.5h7A1.5 1.5 0 0 1 20 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M9 13l2 2 4-4"/>';ICON["empresa-fin"]='<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>';
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||""}</svg>`;
-const CO_VIEWS=["licitacoes","empresa-docs","empresa-fin"];
-const VIEWS=["licitacoes","empresa-docs","empresa-fin","projetos","painel","contratados","planilha","pagamentos","programacao","riders","documentos","ocorrencias","relatorios","edital","usuarios"];
+const CO_VIEWS=["mapas-3d","licitacoes","empresa-docs","empresa-fin"];
+const VIEWS=["mapas-3d","licitacoes","empresa-docs","empresa-fin","projetos","painel","contratados","planilha","pagamentos","programacao","riders","documentos","ocorrencias","relatorios","edital","usuarios"];
 const veView=v=>v==="projetos"||v==="usuarios"||(CO_VIEWS.includes(v)?isAdm():false)||veArea(PROJ.id,AREA_VIEW[v]);
 const primeiraView=()=>["painel","contratados","planilha","programacao","riders","documentos","ocorrencias","relatorios","edital"].find(veView);
 function current(){const h=location.hash.slice(1);if(h==="usuarios")return document.body.classList.contains("admin")?"usuarios":"projetos";if(!VIEWS.includes(h)||h==="projetos")return"projetos";return veView(h)?h:(primeiraView()||"projetos");}
 function renderNav(){const cur=current();const atr=payList().filter(p=>payStatus(p)==="atrasado").length;const oc=Object.values(S.ocorrencias).filter(o=>!o.ok).length;
   const tab=([k,l])=>{const on=k===cur||(k==="planilha"&&cur==="pagamentos");const b=k==="planilha"?atr:(k==="ocorrencias"?oc:0);return `<a class="tab" href="#${k}" ${on?'aria-current="page"':""}>${ico(k)}<span>${l}</span>${b?`<span class="badge" title="${k==="planilha"?"pagamentos atrasados":"chamados abertos"}">${b}</span>`:""}</a>`;};
-  $("#tabsCo").innerHTML=tab(["projetos","Projetos"])+(isAdm()?[["licitacoes","Licitações"],["empresa-docs","Documentos"],["empresa-fin","Financeiro"]].map(tab).join(""):"");
+  $("#tabsCo").innerHTML=tab(["projetos","Projetos"])+(isAdm()?[["mapas-3d","Mapas 3D"],["licitacoes","Licitações"],["empresa-docs","Documentos"],["empresa-fin","Financeiro"]].map(tab).join(""):"");
   const temProj=!!acc(PROJ.id);$("#ctrCard").hidden=!temProj;$("#ctrCard").href="#"+(primeiraView()||"projetos");
   $("#tabs").innerHTML=NAV.filter(x=>x[2]!=="adm"&&temProj&&veView(x[0])).map(tab).join("")+`<span class="navsep adm" aria-hidden="true">Administração</span>`+NAV.filter(x=>x[2]==="adm").map(tab).join("");}
 function show(){const c=current();
@@ -1258,7 +1265,7 @@ function show(){const c=current();
 window.addEventListener("hashchange",show);
 let _raf=0;function schedule(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;render();});}
 function sideProg(){const el=$("#sideProg");if(!el)return;if(!ART){const v=PROJ.vigencia||{};el.textContent=v.fim?`Vigência: ${v.ini?fd(v.ini)+" a ":"até "}${fd(v.fim)}`:"Vigência: a confirmar";return;}const ds=[];contrList().filter(c=>c.funcao==="artista").forEach(c=>cDatas(c).forEach(x=>{if(x.d)ds.push(x.d);}));if(!ds.length){el.textContent="Programação e datas: a confirmar";return;}ds.sort();el.textContent=`Programação: ${fd(ds[0])} a ${fd(ds[ds.length-1])} · ${ds.length} apresentações`;}
-function render(){renderNav();sideProg();const c=current();const fn={licitacoes:rLicView,"empresa-docs":rEDocs,"empresa-fin":rEFin,projetos:rProjetos,painel:rPainel,contratados:rContr,planilha:rPlan,pagamentos:rPag,programacao:rProg,riders:rRiders,documentos:rDocs,ocorrencias:rOc,relatorios:rRep,edital:rEdital,usuarios:rUsers}[c];try{fn();}catch(e){console.error(e);}if(openDrawer)openDrawer.refresh();}
+function render(){renderNav();sideProg();const c=current();const fn={"mapas-3d":rMapas,licitacoes:rLicView,"empresa-docs":rEDocs,"empresa-fin":rEFin,projetos:rProjetos,painel:rPainel,contratados:rContr,planilha:rPlan,pagamentos:rPag,programacao:rProg,riders:rRiders,documentos:rDocs,ocorrencias:rOc,relatorios:rRep,edital:rEdital,usuarios:rUsers}[c];try{fn();}catch(e){console.error(e);}if(openDrawer)openDrawer.refresh();}
 
 /* ================= PAINEL ================= */
 let WIN=7;
@@ -1930,6 +1937,32 @@ function eDocModal(k){const t=docT(k);const m=modalHost();
     if(ok){try{await eSet("empresa_docs",{...c,itens:it});}catch(x){btn.disabled=false;$("#edMsg").textContent="Não foi possível salvar.";return;}}
     if(falhas.length){btn.disabled=false;$("#edMsg").textContent=(ok?`${ok} anexado(s). `:"")+"Não enviado(s): "+falhas.join(" · ");if(ok)toast(`${ok} documento(s) anexado(s)`);return;}
     closeModal();toast(ok>1?`${ok} documentos anexados`:"Documento anexado");};}
+
+/* ================= MAPAS 3D ================= */
+const MAPA_ST={producao:["Em produção","warn"],pronto:["Pronto para apresentar","ok"],apresentado:["Apresentado ao cliente","info"],aprovado:["Aprovado","ok"],arquivado:["Arquivado",""]};
+// Mapas que já nascem no sistema. Os demais ficam em config/empresa_mapas.
+const MAPAS_FIXOS={"praca-do-suspiro":{nome:"Editor da Praça do Suspiro",cidade:"Nova Friburgo",uf:"RJ",tema:"Natal · Caminho das Origens / Vila dos 10 Povos",status:"pronto",link:"https://claude.ai/artifact/5rGjLaSbywqyPVeKYnA9zV",capa:"assets/mapas/praca-do-suspiro.jpg",obs:"Praça recriada em 3D a partir das imagens de drone. Gire, ande pela praça, mude a luz e o clima e monte a decoração peça por peça. Versão de 29/12/2026.",fixo:true}};
+function mapasList(){const c=eGet("empresa_mapas");const out=[];Object.entries(MAPAS_FIXOS).forEach(([id,m])=>{if(!(c.ocultos||[]).includes(id))out.push({id,...m,...(c.itens[id]||{}),fixo:true});});Object.entries(c.itens).forEach(([id,m])=>{if(!MAPAS_FIXOS[id])out.push({id,...m});});return out;}
+function rMapas(){const ms=mapasList();
+  $("#mpKpis").innerHTML=[["Mapas",ms.length],["Cidades",new Set(ms.map(m=>(m.cidade||"")+"/"+(m.uf||""))).size],["Prontos para apresentar",ms.filter(m=>["pronto","apresentado","aprovado"].includes(m.status)).length],["Em produção",ms.filter(m=>m.status==="producao").length]].map(([l,v])=>`<div class="card kpi"><span class="label">${l}</span><div class="v num">${v}</div></div>`).join("");
+  $("#mpList").innerHTML=ms.length?ms.map(m=>{const st=MAPA_ST[m.status]||MAPA_ST.producao;return `<div class="card mapa"><div class="capa" style="${m.capa?`background-image:url('${esc(m.capa)}')`:""}"><span class="pill ${st[1]}" style="background:#fff"><i></i>${st[0]}</span></div><div class="corpo"><span class="label">${esc(m.cidade||"")}${m.uf?"/"+esc(m.uf):""}${m.tema?" · "+esc(m.tema):""}</span><h3 style="font-size:17px;margin:0">${esc(m.nome||"")}</h3>${m.obs?`<p class="sub" style="margin:0">${esc(m.obs)}</p>`:""}
+      <div class="row" style="gap:8px;flex-wrap:wrap">${m.link?`<a class="btn p" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir editor</a>`:`<span class="chip">sem link do editor</span>`}<button class="btn ghost" type="button" data-mped="${esc(m.id)}">Editar</button></div></div></div>`;}).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum mapa cadastrado. Clique em “Novo mapa”.</div>`;
+  $$("#mpList [data-mped]").forEach(b=>b.onclick=()=>mapaModal(b.dataset.mped));$("#mpNovo").onclick=()=>mapaModal(null);}
+function mapaModal(id){const m0=id?mapasList().find(x=>x.id===id)||{}:{status:"producao"};const m=modalHost();
+  m.innerHTML=`<div class="ovl center" style="z-index:70"><form class="modal" id="mpF" role="dialog" aria-modal="true" style="width:min(560px,calc(100% - 32px));max-height:88vh;overflow:auto"><div><span class="label">Mapas 3D</span><h2 style="font-size:19px;margin-top:4px">${id?"Editar mapa":"Novo mapa"}</h2></div>
+    <label class="f" for="mpN">Nome do mapa<input type="text" id="mpN" maxlength="90" required value="${esc(m0.nome||"")}" placeholder="Ex.: Rua Coberta de Gramado"></label>
+    <div class="row" style="gap:10px"><label class="f" style="flex:1" for="mpC">Cidade<input type="text" id="mpC" maxlength="60" required value="${esc(m0.cidade||"")}"></label><label class="f" style="width:110px" for="mpU">UF<select id="mpU"><option value=""></option>${UFS.map(u=>`<option ${m0.uf===u?"selected":""}>${u}</option>`).join("")}</select></label></div>
+    <label class="f" for="mpT">Tema ou ocasião<input type="text" id="mpT" maxlength="90" value="${esc(m0.tema||"")}" placeholder="Natal, Páscoa, Carnaval…"></label>
+    <label class="f" for="mpS">Situação<select id="mpS">${Object.entries(MAPA_ST).map(([k,v])=>`<option value="${k}" ${m0.status===k?"selected":""}>${v[0]}</option>`).join("")}</select></label>
+    <label class="f" for="mpL">Link do editor ou da visualização<input type="url" id="mpL" maxlength="300" value="${esc(m0.link||"")}" placeholder="https://…"></label>
+    <label class="f" for="mpCapa">Imagem de capa (opcional)<input type="file" id="mpCapa" accept="image/png,image/jpeg,image/webp"></label>
+    <label class="f" for="mpO">Observações<textarea id="mpO" rows="3" maxlength="400" style="font:inherit">${esc(m0.obs||"")}</textarea></label>
+    <p id="mpMsg" role="alert" style="color:var(--bad)"></p><div class="row" style="justify-content:space-between;flex-wrap:wrap">${id?`<button class="btn ghost" type="button" id="mpDel">Remover</button>`:"<span></span>"}<span class="row"><button class="btn" type="button" id="mpX">Cancelar</button><button class="btn p" type="submit" id="mpOk">Salvar</button></span></div></form></div>`;
+  $("#mpX").onclick=closeModal;
+  if(id)$("#mpDel").onclick=()=>confirmBox("Remover este mapa?","Ele sai da lista. O editor em si não é apagado.","Remover",async()=>{const c=eGet("empresa_mapas");const it={...c.itens};delete it[id];const oc=MAPAS_FIXOS[id]?[...new Set([...(c.ocultos||[]),id])]:(c.ocultos||[]);try{await eSet("empresa_mapas",{...c,itens:it,ocultos:oc});toast("Mapa removido");}catch(e){}});
+  $("#mpF").onsubmit=async e=>{e.preventDefault();const link=$("#mpL").value.trim();if(link&&!/^https:\/\//i.test(link)){$("#mpMsg").textContent="O link precisa começar com https://";return;}
+    const btn=$("#mpOk");btn.disabled=true;let capa=m0.capa||"";const f=$("#mpCapa").files[0];if(f){$("#mpMsg").textContent="Enviando a imagem…";try{capa=(await eUp(f)).url;}catch(x){btn.disabled=false;$("#mpMsg").textContent=(x&&x.message)==="storage_off"?"Os anexos não estão disponíveis neste modo.":upMsg(x);return;}}
+    const c=eGet("empresa_mapas");const k=id||("m_"+eId());try{await eSet("empresa_mapas",{...c,itens:{...c.itens,[k]:{nome:$("#mpN").value.trim(),cidade:$("#mpC").value.trim(),uf:$("#mpU").value,tema:$("#mpT").value.trim(),status:$("#mpS").value,link,capa,obs:$("#mpO").value.trim(),em:Date.now()}}});closeModal();toast("Mapa salvo");}catch(x){btn.disabled=false;}};}
 
 /* ================= LICITAÇÕES (PNCP) ================= */
 const PNCP="https://pncp.gov.br";
