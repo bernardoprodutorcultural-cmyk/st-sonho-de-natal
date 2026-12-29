@@ -23,11 +23,13 @@ export { NIVEIS };
 export class Cena {
   constructor(cv, D) {
     this.D = D; this.cv = cv; this.toque = matchMedia('(pointer:coarse)').matches; this.op = { v: 2, nivel: this.toque ? 1 : 2, hora: 20.6, nuvem: .5, neve: true, molhado: true, carros: true, som: .6, selos: [] }; try { const g = JSON.parse(localStorage.getItem('suspiro-passeio') || '{}'); if (g.v !== 2) { delete g.nivel; g.v = 2; } Object.assign(this.op, g); } catch { /* sem gravação */ } this.op.nivel = lim(this.op.nivel | 0, 0, 2);
+    // edição rápida: menos árvores, capim, partículas e sombra, sem neve e sem piso molhado; a escolha de apresentação fica guardada
+    this.rapida = (() => { try { return localStorage.getItem('suspiro-modo') !== 'cheio'; } catch { return true; } })(); this.opCheio = null; if (this.rapida) { this.opCheio = { nivel: this.op.nivel, neve: this.op.neve, molhado: this.op.molhado }; Object.assign(this.op, { nivel: 0, neve: false, molhado: false }); }
     this.img = new Imagem(cv, this.op.nivel); this.cam = this.img.cam; this.modo = 'livre'; this.fotos = D.fotos.map(f => ({ ...f })); this.div = null; this.sel = null; this.rapido = 0; this.tecla = {}; this.vara = { x: 0, y: 0 }; this.j = { x: -1.3, y: -40.5, z: 0, rumo: 90 * RAD, incl: 0, vx: 0, vy: 0, passo: 0 }; this.cam.position.set(18, 62, 88);
     const c = this.con = new OrbitControls(this.cam, cv); Object.assign(c, { enableDamping: true, dampingFactor: .16, screenSpacePanning: false, zoomToCursor: true, minDistance: 4, maxDistance: 190, maxPolarAngle: 1.50, rotateSpeed: .55, panSpeed: 1 }); c.addEventListener('change', () => { const t = c.target; t.x = lim(t.x, -66, 80); t.z = lim(t.z, -52, 52); t.y = lim(t.y, 0, 9); if (!this.voo && this.modo === 'livre') this.aoMover?.(); this.rapido = performance.now(); });
     this.sobre = new T.Scene(); this.montarMarca(); this.img.f.uLente.value = 0; this.ant = 0; this.n = 0; this.soma = this.qt = 0;
   }
-  guardaOp() { try { localStorage.setItem('suspiro-passeio', JSON.stringify(this.op)); } catch { /* sem gravação */ } }
+  guardaOp() { try { localStorage.setItem('suspiro-passeio', JSON.stringify({ ...this.op, ...(this.opCheio || {}) })); } catch { /* sem gravação */ } }
   // ---------- construção
   async preparar(diz) {
     const { img, D, op } = this, cena = img.cena, anda = async (p, t) => { diz?.(p, t); await new Promise(o => requestAnimationFrame(() => setTimeout(o))); }; this.ondas = new Ondas(); U.uOnda.value = this.ondas.tx;
@@ -50,7 +52,7 @@ export class Cena {
   mover(it) { const e = this.itens.get('a' + it.id); if (e) { this.deco.pousar(e); this.mexido(); } if (this.sel === it.id) this.marcar(it); }
   async montar(l, c, lado = 'a') { const b = lado === 'b' && !this.parado; if (b) this.parado = true; try { await this.deco.montar(l, c, lado, this.aoPor); } finally { if (b) { this.parado = false; this.acordar(); this.img.luzSuja = true; } } if (lado === 'a') this.mexido(); }
   caixaDe(it) { const m = this.itens.get('a' + it.id)?.g?.m || this.D.pecas[it.t] || FICHAS.get(it.t.slice(2))?.m; if (!m) return null; const s = it.s || 1; return { mg: Math.round((m.mg || 0) * s), lo: m.lo.map(v => v * s), hi: m.hi.map(v => v * s), leds: m.b || 0 }; }
-  montarMarca() { const mk = (n, c, o) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, opacity: o, transparent: true, depthTest: false, side: 2 })); m.frustumCulled = false; m.visible = false; this.sobre.add(m); return m; }; this.area = mk(6, 0xff2f4b, .10); this.marca = mk(24, 0xffffff, .95); this.seta = mk(3, 0xff2f4b, 1); }
+  montarMarca() { const mk = (n, c, o) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, opacity: o, transparent: true, depthTest: false, side: 2 })); m.frustumCulled = false; m.visible = false; this.sobre.add(m); return m; }; this.area = mk(6, 0xF9A23F, .10); this.marca = mk(24, 0xffffff, .95); this.seta = mk(3, 0xF9A23F, 1); }
   marcar(it, eco) {
     if (!eco) this.acordar();
     for (const e of this.itens.values()) e.sel.value = it && e.it.id === it.id && e.lado === 'a' ? 1 : 0; this.sel = it?.id ?? null; const e = it && this.itens.get('a' + it.id), v = this.marca.visible = this.seta.visible = this.area.visible = !!e?.g; if (!v) return;
@@ -154,7 +156,7 @@ export class Cena {
     if (br > 400) return; this.soma += br; if (++this.qt < 40) return; const m = this.soma / this.qt, im = this.img; this.soma = this.qt = 0; if (m > 30 && im.dinamica > .45) { im.dinamica = Math.max(.45, im.dinamica * lim(24 / m, .6, .88)); this.folga = 0; this.quedas = (this.quedas || 0) + 1; im.escalar(im.dinamica * im.N.esc); } else if (m < 17.5 && im.dinamica < 1 && (this.quedas || 0) < 3) { if (++this.folga > 5) { this.folga = 0; im.dinamica = Math.min(1, im.dinamica * 1.12); im.escalar(im.dinamica * im.N.esc); } } else this.folga = 0;
   }
   // ---------- luz, clima e imagem parada
-  luz(q) { this.acordar(); Object.assign(this.op, q); const o = this.op; this.img.molhado = o.molhado ? 1 : 0; if ('hora' in q || 'nuvem' in q || 'molhado' in q) this.img.hora(o.hora, o.nuvem); if ('carros' in q) this.refazChao(); if ('som' in q) this.ligaSom(); this.guardaOp(); }
+  luz(q) { this.acordar(); Object.assign(this.op, q); if (this.opCheio) for (const k in q) if (k in this.opCheio) this.opCheio[k] = q[k]; const o = this.op; this.img.molhado = o.molhado ? 1 : 0; if ('hora' in q || 'nuvem' in q || 'molhado' in q) this.img.hora(o.hora, o.nuvem); if ('carros' in q) this.refazChao(); if ('som' in q) this.ligaSom(); this.guardaOp(); }
   porDia(v) { this.luz({ hora: v ? 14.5 : 20.6 }); }
   get dia() { return this.op.hora > 6 && this.op.hora < 18.4; }
   imagem() { return this.gerando ||= this.gerar().finally(() => this.gerando = null); }

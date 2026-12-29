@@ -63,7 +63,7 @@ export class Cena {
     this.D = dados; this.cv = canvas;
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace;
-    this.leve = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) < 4;
+    this.leve = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) < 4 || (() => { try { return localStorage.getItem('suspiro-modo') !== 'cheio'; } catch { return true; } })();
     const hf = r.extensions.has('EXT_color_buffer_half_float') || r.extensions.has('EXT_color_buffer_float');
     this.HF = hf ? T.HalfFloatType : T.UnsignedByteType;
     this.branca = new T.DataTexture(new Uint8Array([120, 120, 115, 255]), 1, 1); this.branca.needsUpdate = true;
@@ -204,7 +204,7 @@ export class Cena {
   caixaDe(it) { const g = this.itens.get('a' + it.id)?.g, m = g?.m || this.D.pecas[it.t]; if (!m) return null; const s = it.s || 1; return { lo: m.lo.map(v => v * s), hi: m.hi.map(v => v * s), leds: m.b }; }
 
   // ---------- marca da seleção
-  montarMarca() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(24 * 3), 3)); this.marca = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); this.marca.frustumCulled = false; this.marca.visible = false; const f = new T.BufferGeometry(); f.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); this.seta = new T.Mesh(f, new T.MeshBasicMaterial({ color: 0xff2f4b, depthTest: false, side: T.DoubleSide })); this.seta.frustumCulled = false; this.seta.visible = false; const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); this.area = new T.Mesh(q, new T.MeshBasicMaterial({ color: 0xff2f4b, opacity: .26, transparent: true, depthTest: false, side: T.DoubleSide })); this.area.frustumCulled = false; this.area.visible = false; this.sobre.add(this.area, this.marca, this.seta); }
+  montarMarca() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(24 * 3), 3)); this.marca = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); this.marca.frustumCulled = false; this.marca.visible = false; const f = new T.BufferGeometry(); f.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); this.seta = new T.Mesh(f, new T.MeshBasicMaterial({ color: 0xF9A23F, depthTest: false, side: T.DoubleSide })); this.seta.frustumCulled = false; this.seta.visible = false; const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); this.area = new T.Mesh(q, new T.MeshBasicMaterial({ color: 0xF9A23F, opacity: .26, transparent: true, depthTest: false, side: T.DoubleSide })); this.area.frustumCulled = false; this.area.visible = false; this.sobre.add(this.area, this.marca, this.seta); }
   frenteY(t) { return frente(t); }
   marcar(it) {
     for (const e of this.itens.values()) if (e.mt) e.mt.uniforms.uSel.value = it && e.it.id === it.id && e.lado === 'a' ? 1 : 0;

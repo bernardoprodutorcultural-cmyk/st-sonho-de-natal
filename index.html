@@ -311,7 +311,7 @@ label.f .hint{font-weight:400;font-size:12px;color:var(--muted)}
 .dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .chipb{border:1.5px solid var(--line);background:var(--bg1);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chipb.on{background:#011F67;border-color:#011F67;color:#fff}.chipb:hover{border-color:#011F67}
-#mpApp{position:fixed;inset:0;z-index:80;background:#17120f;display:flex;flex-direction:column}#mpApp iframe{flex:1;width:100%;border:0;background:#17120f}.mpbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#011F67;color:#fff;flex-wrap:wrap}.mpbar .sub{color:#c9d4f5}.mpbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:36px}.mpbar .btn:hover{background:rgba(255,255,255,.12)}
+#mpApp{position:fixed;inset:0;z-index:80;background:#00154A;display:flex;flex-direction:column}#mpApp iframe{flex:1;width:100%;border:0;background:#17120f}.mpbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#011F67;color:#fff;flex-wrap:wrap}.mpbar .sub{color:#c9d4f5}.mpbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:36px}.mpbar .btn:hover{background:rgba(255,255,255,.12)}
 .mapa{padding:0;overflow:hidden;display:flex;flex-direction:column}.mapa .capa{aspect-ratio:16/9;background:#0A2C82 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px}.mapa .corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.mapa .corpo>.row:last-child{margin-top:auto;padding-top:6px}
 .licgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.card.lic{display:flex;flex-direction:column}.card.lic>.row:last-child{margin-top:auto;padding-top:10px}
 .pay .pdate{display:flex;flex-direction:column;gap:1px}.pay .pdate b{font-family:Montserrat,system-ui,sans-serif;font-size:19px;line-height:1.15;color:#011F67;font-weight:800}.pay .pdate b i{font-style:normal;font-weight:600;font-size:14px}
@@ -1952,8 +1952,9 @@ function rMapas(){const ms=mapasList();
 // O editor abre por cima do sistema, na tela inteira, sem sair do site.
 function mapaApp(id){const m=mapasList().find(x=>x.id===id);if(!m||!m.app||!/^mapas\/[a-z0-9-]+\/$/.test(m.app))return;let d=$("#mpApp");if(d)d.remove();
   d=document.createElement("div");d.id="mpApp";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",m.nome);
-  d.innerHTML=`<div class="mpbar"><button class="btn" type="button" id="mpAppX">← Mapas 3D</button><b>${esc(m.nome)}</b><span class="sub">${esc(m.cidade||"")}${m.uf?"/"+esc(m.uf):""}</span><span style="flex:1"></span><a class="btn" href="${esc(m.app)}" target="_blank" rel="noopener">Abrir como app</a></div><iframe src="${esc(m.app)}" title="${esc(m.nome)}" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
-  document.body.append(d);document.body.style.overflow="hidden";$("#mpAppX").onclick=()=>{d.remove();document.body.style.overflow="";};$("#mpAppX").focus();}
+  d.innerHTML=`<iframe src="${esc(m.app)}" title="${esc(m.nome)}" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
+  document.body.append(d);document.body.style.overflow="hidden";d.querySelector("iframe").focus();}
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.m3d!=="fechar")return;const d=$("#mpApp");if(d){d.remove();document.body.style.overflow="";}});
 function mapaModal(id){const m0=id?mapasList().find(x=>x.id===id)||{}:{status:"producao"};const m=modalHost();
   m.innerHTML=`<div class="ovl center" style="z-index:70"><form class="modal" id="mpF" role="dialog" aria-modal="true" style="width:min(560px,calc(100% - 32px));max-height:88vh;overflow:auto"><div><span class="label">Mapas 3D</span><h2 style="font-size:19px;margin-top:4px">${id?"Editar mapa":"Novo mapa"}</h2></div>
     <label class="f" for="mpN">Nome do mapa<input type="text" id="mpN" maxlength="90" required value="${esc(m0.nome||"")}" placeholder="Ex.: Rua Coberta de Gramado"></label>

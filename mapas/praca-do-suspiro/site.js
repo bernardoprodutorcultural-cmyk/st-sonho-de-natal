@@ -5,9 +5,21 @@ const RAIZ = '../../', PRE = 'empresa_m3d_suspiro_', IDLE = 4 * 3600e3;
 const dentro = self.top !== self;
 const porta = (t, p, bt, fn) => {
   let d = document.getElementById('porta'); if (!d) { d = document.createElement('div'); d.id = 'porta'; document.body.append(d); }
-  d.replaceChildren(); const h = document.createElement('h2'); h.textContent = t; const q = document.createElement('p'); q.textContent = p; d.append(h, q);
+  d.replaceChildren(); const lg = document.createElement('img'); lg.alt = 'Alternativa Cultural'; lg.src = RAIZ + 'assets/brand/alternativa-cultural-horizontal-cor-fundo-escuro.svg'; d.append(lg); const h = document.createElement('h2'); h.textContent = t; const q = document.createElement('p'); q.textContent = p; d.append(h, q);
   if (bt) { const b = document.createElement('button'); b.className = 'forte'; b.textContent = bt; b.onclick = fn; d.append(b); }
 };
+// barra: voltar ao sistema, marca e o modo de trabalho
+const rapida = (() => { try { return localStorage.getItem('suspiro-modo') !== 'cheio'; } catch { return true; } })();
+(() => {
+  const topo = document.getElementById('topo'), bt = (t, id) => { const b = document.createElement('button'); b.textContent = t; b.id = id; return b; };
+  const lg = document.createElement('img'); lg.id = 'logo'; lg.alt = 'Alternativa Cultural'; lg.src = RAIZ + 'assets/brand/alternativa-cultural-simbolo-fundo-escuro.svg'; topo.prepend(lg);
+  if (dentro) { const v = bt('← Mapas 3D', 'voltar'); v.onclick = () => parent.postMessage({ m3d: 'fechar' }, location.origin); topo.prepend(v); }
+  const m = bt('Edição rápida', 'rapida'); m.setAttribute('aria-pressed', String(rapida));
+  m.title = rapida ? 'Ligada: a praça fica mais simples (menos vegetação, sem neve e sem piso molhado) para mexer nas peças com agilidade. Clique para ver com todos os detalhes.' : 'Desligada: a praça aparece com todos os detalhes, para apresentar e salvar imagem. Clique para voltar à edição rápida.';
+  m.onclick = () => { m.disabled = true; try { localStorage.setItem('suspiro-modo', rapida ? 'cheio' : 'leve'); } catch { } const a = document.getElementById('aviso'); if (a) { a.textContent = rapida ? 'Abrindo com todos os detalhes…' : 'Voltando à edição rápida…'; a.hidden = false; } setTimeout(() => location.reload(), 1500); };
+  topo.insertBefore(m, document.getElementById('desfaz'));
+  if (dentro) { const a = bt('', 'janela'); a.className = 'ic'; a.title = 'Abrir como app, em janela própria'; a.setAttribute('aria-label', a.title); a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M18 14v6H4V6h6"/></svg>'; a.onclick = () => open(location.href, '_blank', 'noopener'); topo.append(a); }
+})();
 const irLogin = () => { (dentro ? self.top : self).location.href = new URL(RAIZ + '#mapas-3d', location.href).href; };
 const pronto = () => new Promise(ok => { if ('STBackend' in self) return ok(self.STBackend); addEventListener('st-backend-ready', () => ok(self.STBackend), { once: true }); setTimeout(() => ok(self.STBackend || null), 20000); });
 

@@ -1,5 +1,5 @@
 // Guarda no aparelho os arquivos pesados da praça (maquete, peças, fotos) para o app abrir rápido.
-const V = 'suspiro-2026-12-29', PESADO = /\.(bin|jpg|mp3)$/;
+const V = 'suspiro-2026-12-29b', PESADO = /\.(bin|jpg|mp3)$/;
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('suspiro-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
