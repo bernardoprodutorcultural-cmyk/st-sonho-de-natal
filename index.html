@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' blob: https://pncp.gov.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src blob: https://firebasestorage.googleapis.com https://pncp.gov.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' blob: https://pncp.gov.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasestorage.app https://*.firebaseapp.com https://www.gstatic.com; frame-src 'self' blob: https://firebasestorage.googleapis.com https://pncp.gov.br; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>if(window.top!==window.self&&/alternativacultural\.app\.br$|github\.io$/.test(location.hostname)){document.documentElement.style.display="none";try{window.top.location=window.self.location;}catch(e){}}</script>
@@ -311,6 +311,7 @@ label.f .hint{font-weight:400;font-size:12px;color:var(--muted)}
 .dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .chipb{border:1.5px solid var(--line);background:var(--bg1);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chipb.on{background:#011F67;border-color:#011F67;color:#fff}.chipb:hover{border-color:#011F67}
+#mpApp{position:fixed;inset:0;z-index:80;background:#17120f;display:flex;flex-direction:column}#mpApp iframe{flex:1;width:100%;border:0;background:#17120f}.mpbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#011F67;color:#fff;flex-wrap:wrap}.mpbar .sub{color:#c9d4f5}.mpbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:36px}.mpbar .btn:hover{background:rgba(255,255,255,.12)}
 .mapa{padding:0;overflow:hidden;display:flex;flex-direction:column}.mapa .capa{aspect-ratio:16/9;background:#0A2C82 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px}.mapa .corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.mapa .corpo>.row:last-child{margin-top:auto;padding-top:6px}
 .licgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.card.lic{display:flex;flex-direction:column}.card.lic>.row:last-child{margin-top:auto;padding-top:10px}
 .pay .pdate{display:flex;flex-direction:column;gap:1px}.pay .pdate b{font-family:Montserrat,system-ui,sans-serif;font-size:19px;line-height:1.15;color:#011F67;font-weight:800}.pay .pdate b i{font-style:normal;font-weight:600;font-size:14px}
@@ -981,7 +982,7 @@ async function initStore(){
   B.onAuth(async user=>{
     stopSubs();document.body.classList.remove("ro","admin","auth");Store.canWrite=true;Store.assets=null;
     if(user&&RESET){B.signOut().catch(()=>{});return;}
-    if(!user){try{closePdf();}catch(e){}Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");if(RESET)enterReset();return;}
+    if(!user){try{closePdf();}catch(e){}{const ma=$("#mpApp");if(ma)ma.remove();}Store.user=null;Object.keys(DATA).forEach(k=>{DATA[k]=blank();});S=DATA[PROJ.id];USR={};schedule();showLogin();Store.setConn("local","Entre com seu e-mail para acessar os dados.");if(RESET)enterReset();return;}
     const last=idleGet();if(!document.body.dataset.fresh&&(!last||Date.now()-last>IDLE_MS)){try{localStorage.removeItem("ac-last");}catch(e){}B.signOut().catch(()=>{});return;}
     const perfil=await B.usuario(user.email);const papel=perfil&&perfil.papel;
     if(!papel){Store.user=null;showLogin("semacesso",user.email);Store.setConn("local","E-mail sem acesso liberado.");return;}
@@ -1005,7 +1006,7 @@ function startSubs(admin){
   let pending=jobs.length;
   const timer=setTimeout(()=>{if(pending>0)Store.setConn("local","Banco demorando a responder. Os dados podem estar desatualizados.");},10000);
   jobs.forEach(j=>{let first=true;
-    const onData=(o,fromCache)=>{if(j.c==="usuarios")USR=o;else if(j.doc){const cf=DATA[j.pid].config;if(o)cf[j.doc]=o;else delete cf[j.doc];}else DATA[j.pid][j.c]=j.c==="pagamentos"?normPays(o):o;
+    const onData=(o,fromCache)=>{if(j.c==="usuarios")USR=o;else if(j.doc){const cf=DATA[j.pid].config;if(o)cf[j.doc]=o;else delete cf[j.doc];}else{if(j.c==="config"&&o)for(const k in o)if(k.startsWith("empresa_m3d_"))delete o[k];DATA[j.pid][j.c]=j.c==="pagamentos"?normPays(o):o;}
       if(first&&!fromCache){first=false;pending--;if(pending===0){clearTimeout(timer);Store.setConn("on","Banco de dados conectado. Alterações salvas para toda a equipe.");}}schedule();};
     const onErr=err=>{clearTimeout(timer);console.error(j.path,err);Store.setConn("local",(err&&err.code)==="permission-denied"?`Sem permissão para ler ${j.pid&&FICHAS[j.pid]?FICHAS[j.pid].curto:"os dados"}. Fale com o administrador.`:"Conexão com o banco perdida. Recarregue a página.");};
     SUBS.push(j.doc?Store.B.subscribeDoc(j.path,j.doc,onData,onErr):Store.B.subscribe(j.path,onData,onErr));});
@@ -1039,7 +1040,7 @@ function lgLocked(){const u=lgState().until||0;return u>Date.now()?Math.ceil((u-
 const IDLE_MS=4*60*60*1000;let idleT=null,idleLast=Date.now(),idleSaved=0;
 const idleGet=()=>{try{return +localStorage.getItem("ac-last")||0;}catch(e){return 0;}};
 const idleTouch=()=>{idleLast=Date.now();if(idleLast-idleSaved>30000){idleSaved=idleLast;try{localStorage.setItem("ac-last",String(idleLast));}catch(e){}}};
-function idleArm(){idleSaved=0;idleTouch();if(idleT)return;idleT=setInterval(()=>{if(Store.mode==="web"&&Store.user&&Date.now()-idleLast>IDLE_MS){Store.B.signOut().catch(()=>{});toast("Sessão encerrada por inatividade. Entre de novo.");}},60000);
+function idleArm(){idleSaved=0;idleTouch();if(idleT)return;idleT=setInterval(()=>{if(Store.mode==="web"&&Store.user&&Date.now()-Math.max(idleLast,idleGet())>IDLE_MS){Store.B.signOut().catch(()=>{});toast("Sessão encerrada por inatividade. Entre de novo.");}},60000);
   ["pointerdown","keydown","scroll","touchstart"].forEach(ev=>window.addEventListener(ev,idleTouch,{passive:true,capture:true}));}
 function showLogin(mode,email){const L=$("#login");L.hidden=false;document.body.style.overflow="hidden";$("#who").hidden=true;
   const na=$("#lgNoAccess");if(mode==="semacesso"){na.hidden=false;na.innerHTML=`<b>${esc(email)}</b> ainda não tem acesso liberado. Peça ao administrador para cadastrar este e-mail na aba Usuários e entre de novo.`;$("#loginSub").textContent="Sua conta existe, mas o acesso ainda não foi liberado.";$("#lgEmail").value=email||"";}else{na.hidden=true;}
@@ -1941,13 +1942,18 @@ function eDocModal(k){const t=docT(k);const m=modalHost();
 /* ================= MAPAS 3D ================= */
 const MAPA_ST={producao:["Em produção","warn"],pronto:["Pronto para apresentar","ok"],apresentado:["Apresentado ao cliente","info"],aprovado:["Aprovado","ok"],arquivado:["Arquivado",""]};
 // Mapas que já nascem no sistema. Os demais ficam em config/empresa_mapas.
-const MAPAS_FIXOS={"praca-do-suspiro":{nome:"Editor da Praça do Suspiro",cidade:"Nova Friburgo",uf:"RJ",tema:"Natal · Caminho das Origens / Vila dos 10 Povos",status:"pronto",link:"https://claude.ai/artifact/5rGjLaSbywqyPVeKYnA9zV",capa:"assets/mapas/praca-do-suspiro.jpg",obs:"Praça recriada em 3D a partir das imagens de drone. Gire, ande pela praça, mude a luz e o clima e monte a decoração peça por peça. Versão de 29/12/2026.",fixo:true}};
+const MAPAS_FIXOS={"praca-do-suspiro":{nome:"Editor da Praça do Suspiro",cidade:"Nova Friburgo",uf:"RJ",tema:"Natal · Caminho das Origens / Vila dos 10 Povos",status:"pronto",app:"mapas/praca-do-suspiro/",capa:"assets/mapas/praca-do-suspiro.jpg",obs:"Praça recriada em 3D a partir das imagens de drone. Gire, ande pela praça, mude a luz e o clima e monte a decoração peça por peça. Roda dentro do sistema; versão de 29/12/2026.",fixo:true}};
 function mapasList(){const c=eGet("empresa_mapas");const out=[];Object.entries(MAPAS_FIXOS).forEach(([id,m])=>{if(!(c.ocultos||[]).includes(id))out.push({id,...m,...(c.itens[id]||{}),fixo:true});});Object.entries(c.itens).forEach(([id,m])=>{if(!MAPAS_FIXOS[id])out.push({id,...m});});return out;}
 function rMapas(){const ms=mapasList();
   $("#mpKpis").innerHTML=[["Mapas",ms.length],["Cidades",new Set(ms.map(m=>(m.cidade||"")+"/"+(m.uf||""))).size],["Prontos para apresentar",ms.filter(m=>["pronto","apresentado","aprovado"].includes(m.status)).length],["Em produção",ms.filter(m=>m.status==="producao").length]].map(([l,v])=>`<div class="card kpi"><span class="label">${l}</span><div class="v num">${v}</div></div>`).join("");
   $("#mpList").innerHTML=ms.length?ms.map(m=>{const st=MAPA_ST[m.status]||MAPA_ST.producao;return `<div class="card mapa"><div class="capa" style="${m.capa?`background-image:url('${esc(m.capa)}')`:""}"><span class="pill ${st[1]}" style="background:#fff"><i></i>${st[0]}</span></div><div class="corpo"><span class="label">${esc(m.cidade||"")}${m.uf?"/"+esc(m.uf):""}${m.tema?" · "+esc(m.tema):""}</span><h3 style="font-size:17px;margin:0">${esc(m.nome||"")}</h3>${m.obs?`<p class="sub" style="margin:0">${esc(m.obs)}</p>`:""}
-      <div class="row" style="gap:8px;flex-wrap:wrap">${m.link?`<a class="btn p" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir editor</a>`:`<span class="chip">sem link do editor</span>`}<button class="btn ghost" type="button" data-mped="${esc(m.id)}">Editar</button></div></div></div>`;}).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum mapa cadastrado. Clique em “Novo mapa”.</div>`;
-  $$("#mpList [data-mped]").forEach(b=>b.onclick=()=>mapaModal(b.dataset.mped));$("#mpNovo").onclick=()=>mapaModal(null);}
+      <div class="row" style="gap:8px;flex-wrap:wrap">${m.app?`<button class="btn p" type="button" data-mpapp="${esc(m.id)}">Abrir editor</button><a class="btn ghost" href="${esc(m.app)}" target="_blank" rel="noopener" title="Abre o editor sozinho, em janela própria. Nela o navegador oferece instalar como aplicativo.">Abrir como app</a>`:m.link?`<a class="btn p" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir editor</a>`:`<span class="chip">sem link do editor</span>`}<button class="btn ghost" type="button" data-mped="${esc(m.id)}">Editar</button></div></div></div>`;}).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum mapa cadastrado. Clique em “Novo mapa”.</div>`;
+  $$("#mpList [data-mped]").forEach(b=>b.onclick=()=>mapaModal(b.dataset.mped));$$("#mpList [data-mpapp]").forEach(b=>b.onclick=()=>mapaApp(b.dataset.mpapp));$("#mpNovo").onclick=()=>mapaModal(null);}
+// O editor abre por cima do sistema, na tela inteira, sem sair do site.
+function mapaApp(id){const m=mapasList().find(x=>x.id===id);if(!m||!m.app||!/^mapas\/[a-z0-9-]+\/$/.test(m.app))return;let d=$("#mpApp");if(d)d.remove();
+  d=document.createElement("div");d.id="mpApp";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",m.nome);
+  d.innerHTML=`<div class="mpbar"><button class="btn" type="button" id="mpAppX">← Mapas 3D</button><b>${esc(m.nome)}</b><span class="sub">${esc(m.cidade||"")}${m.uf?"/"+esc(m.uf):""}</span><span style="flex:1"></span><a class="btn" href="${esc(m.app)}" target="_blank" rel="noopener">Abrir como app</a></div><iframe src="${esc(m.app)}" title="${esc(m.nome)}" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
+  document.body.append(d);document.body.style.overflow="hidden";$("#mpAppX").onclick=()=>{d.remove();document.body.style.overflow="";};$("#mpAppX").focus();}
 function mapaModal(id){const m0=id?mapasList().find(x=>x.id===id)||{}:{status:"producao"};const m=modalHost();
   m.innerHTML=`<div class="ovl center" style="z-index:70"><form class="modal" id="mpF" role="dialog" aria-modal="true" style="width:min(560px,calc(100% - 32px));max-height:88vh;overflow:auto"><div><span class="label">Mapas 3D</span><h2 style="font-size:19px;margin-top:4px">${id?"Editar mapa":"Novo mapa"}</h2></div>
     <label class="f" for="mpN">Nome do mapa<input type="text" id="mpN" maxlength="90" required value="${esc(m0.nome||"")}" placeholder="Ex.: Rua Coberta de Gramado"></label>
