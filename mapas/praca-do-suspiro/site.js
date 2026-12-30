@@ -25,13 +25,15 @@ const pronto = () => new Promise(ok => { if ('STBackend' in self) return ok(self
 
 function nuvem(B) {
   const ouv = new Set(); let cache = null, deCache = true, ligado = false, semeado = false;
-  const ligar = () => { if (ligado) return; ligado = true; B.subscribe('config', (o, fc) => { cache = o; deCache = fc; ouv.forEach(f => f()); if (!fc) semear(); }, e => ouv.forEach(f => f(e || Error('banco')))); };
+  const ligar = () => { if (ligado) return; ligado = true; B.subscribe('config', (o, fc) => { cache = o; deCache = fc; ouv.forEach(f => f()); if (!fc) { semear(); semearP(); } }, e => ouv.forEach(f => f(e || Error('banco')))); };
   const pf = c => PRE + (c === 'montagens' ? 'mont_' : 'peca_');
   // as montagens feitas na versão do Claude entram uma única vez
   async function semear() {
     if (semeado || !cache || cache[PRE + 'semente']) return; semeado = true;
     try { const s = await (await fetch('montagens.json')).json(); for (const [id, m] of Object.entries(s)) if (!cache[PRE + 'mont_' + id]) await B.set('config', PRE + 'mont_' + id, { em: m.em || 0, j: JSON.stringify(m) }); await B.set('config', PRE + 'semente', { em: Date.now() }); } catch (e) { semeado = false; }
   }
+  // peças modeladas fora do editor (pecas.json) entram uma vez cada no banco de peças
+  let semP = false; async function semearP() { if (semP || !cache) return; semP = true; try { const ja = cache[PRE + 'sementep']?.ids || [], s = await (await fetch('pecas.json')).json(), nv = Object.keys(s).filter(id => !ja.includes(id)); if (!nv.length) return; for (const id of nv) { const f = s[id]; await B.set('config', PRE + 'peca_' + id, { em: f.em || 0, j: JSON.stringify({ nome: f.nome, receita: JSON.stringify(f.receita), altura: f.altura || 0, desc: '', ref: '', de: '', nota: f.nota || '', aviso: '', em: f.em || 0 }) }); } await B.set('config', PRE + 'sementep', { em: Date.now(), ids: [...ja, ...nv] }); } catch (e) { semP = false; } }
   const db = {
     doc(path) { const [c, id] = path.split('/'); return { set: d => B.set('config', pf(c) + id, { em: d.em || 0, j: JSON.stringify(d) }), delete: () => B.del('config', pf(c) + id) }; },
     collection(c) { return { onSnapshot(cb, err) { const p = pf(c); const f = e => { if (e) { err && err(e); return; } if (!cache) return; const docs = []; for (const k in cache) if (k.startsWith(p)) { let d; try { d = JSON.parse(cache[k].j); } catch { continue; } docs.push({ id: k.slice(p.length), data: () => JSON.parse(JSON.stringify(d)) }); } cb({ docs, metadata: { fromCache: deCache } }); }; ouv.add(f); ligar(); if (cache) f(); return () => ouv.delete(f); } }; }
