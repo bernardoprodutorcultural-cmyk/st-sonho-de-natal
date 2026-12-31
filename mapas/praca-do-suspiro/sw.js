@@ -1,8 +1,11 @@
-// Guarda no aparelho os arquivos pesados da praça (maquete, peças, fotos) para o app abrir rápido.
-const V = 'suspiro-2026-12-29b', PESADO = /\.(bin|jpg|mp3)$/;
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('suspiro-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+// Os arquivos do editor não ficam no site: vêm do banco (só para administradores logados) e são guardados neste aparelho.
+// Este serviço entrega esses arquivos guardados quando a página os pede.
+const CACHE = 'm3d-suspiro', PUB = /^(|index\.html|site\.js|sw\.js|manifest\.webmanifest|icone-\d+\.png|vendor\/.*)$/;
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('suspiro-')).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !PESADO.test(u.pathname)) return;
-  e.respondWith(caches.open(V).then(async c => { const h = await c.match(e.request); if (h) return h; const r = await fetch(e.request); if (r.ok && r.status === 200) c.put(e.request, r.clone()).catch(() => { }); return r; }));
+  const u = new URL(e.request.url), esc = new URL(self.registration.scope);
+  if (e.request.method !== 'GET' || u.origin !== esc.origin || !u.pathname.startsWith(esc.pathname)) return;
+  const rel = u.pathname.slice(esc.pathname.length); if (PUB.test(rel)) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(esc.href + rel)).then(r => r || new Response('', { status: 404, statusText: 'Arquivo do editor ainda não instalado' })));
 });

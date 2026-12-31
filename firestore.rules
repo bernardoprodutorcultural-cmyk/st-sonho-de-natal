@@ -48,6 +48,9 @@ service cloud.firestore {
     match /projetos/{pid}/ocorrencias/{id} { allow read: if membro(pid); allow write: if edita(pid, ['ocorrencias']); }
     match /projetos/{pid}/config/{id}      { allow read: if leConfig(pid, id); allow write: if gravaConfig(pid, id); }
 
+    // Arquivos dos editores de Mapas 3D (maquete, fotos, peças e código do editor), em partes: só administradores
+    match /m3d_arquivos/{id} { allow read, write: if admin(); }
+
     match /{outro=**} { allow read, write: if false; }
   }
 }

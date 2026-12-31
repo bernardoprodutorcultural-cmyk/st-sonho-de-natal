@@ -32,6 +32,7 @@ if (ok) {
     async papel(email) { try { const s = await getDoc(doc(db, "usuarios", emailKey(email))); return s.exists() ? (s.data().papel || null) : null; } catch (e) { return null; } },
     subscribe(col, cb, err) { return onSnapshot(collection(db, col), snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); cb(o, snap.metadata.fromCache); }, err); },
     subscribeDoc(col, id, cb, err) { return onSnapshot(doc(db, col, id), s => cb(s.exists() ? s.data() : null, s.metadata.fromCache), err); },
+    async get(col, id) { const s = await getDoc(doc(db, col, id)); return s.exists() ? s.data() : null; },
     set(col, id, data) { return setDoc(doc(db, col, id), data); },
     del(col, id) { return deleteDoc(doc(db, col, id)); },
     setUsuario(email, data) { return setDoc(doc(db, "usuarios", emailKey(email)), data); },
