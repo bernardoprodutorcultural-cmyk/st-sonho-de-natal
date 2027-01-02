@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PECAS, CAMADAS } from './catalogo.js';
 import { criar, ehCriada, frente } from './criadas.js';
 import { VILA } from './vila.js';
+import { esc, VER } from './medidas.js';
+const EXT = self.__m3dSite ? '.bin' : '.json'; // no site os modelos ficam em binário puro
 
 const RAD = Math.PI / 180;
 const COMUM = `
@@ -40,7 +42,7 @@ void main(){float al=vC.a*exp(-.5*dot(vP,vP));if(al<.004)discard;vec3 a=vC.rgb;v
  vec3 l=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.8);vec3 n=noite(l)*mix(1.,vG.y,.7)+l*QUENTE*vG.x;gl_FragColor=vec4(mix(a*vG.y,n,uN)*al,al);}`;
 const profFS = `varying vec2 vP;varying vec4 vC;varying float vZ;void main(){float al=vC.a*exp(-.5*dot(vP,vP));if(al<.01)discard;gl_FragColor=vec4(vZ*al,al,0.,al);}`;
 const pecaVS = `attribute vec4 p4,n4,c4,e4;uniform vec3 uLo,uSp;uniform float uCru;varying vec3 vW,vN,vC,vE;varying vec2 vU;varying vec3 vL;
-void main(){vec3 q=uLo+p4.xyz*uSp;vec3 l=vec3(q.x,q.z,-q.y);vec4 w=modelMatrix*vec4(l,1.);vW=w.xyz;vN=mat3(modelMatrix)*vec3(n4.x,n4.z,-n4.y);vC=c4.rgb*c4.rgb;float m=floor(c4.a*255.+.5);vE=e4.rgb*e4.rgb*e4.a*e4.a*12.;
+void main(){vec3 q=uLo+p4.xyz*uSp;vec3 l=vec3(q.x,q.z,-q.y);vec4 w=modelMatrix*vec4(l,1.);vW=w.xyz;vec3 eS=vec3(dot(modelMatrix[0].xyz,modelMatrix[0].xyz),dot(modelMatrix[1].xyz,modelMatrix[1].xyz),dot(modelMatrix[2].xyz,modelMatrix[2].xyz));vN=mat3(modelMatrix)*(vec3(n4.x,n4.z,-n4.y)/eS);vC=c4.rgb*c4.rgb;float m=floor(c4.a*255.+.5);vE=e4.rgb*e4.rgb*e4.a*e4.a*12.;
  m=m>129.5?0.:m>99.5?3.:m>3.5?0.:m;vU=m>2.5||uCru>.5?uv:uv*32.-16.;vL=vec3(p4.w*p4.w*8.,n4.w,m);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const pecaFS = COMUM + `
 uniform sampler2D uTx;uniform float uAV,uSel,uImg;uniform vec3 uTom;varying vec3 vW,vN,vC,vE;varying vec2 vU;varying vec3 vL;
@@ -54,7 +56,7 @@ void main(){vec3 n=normalize(vN),V=normalize(cameraPosition-vW);if(!gl_FrontFaci
  vec3 no=a*(am+I)+e;vec3 di=a*(.55+.55*max(n.y,0.)+.25*max(n.z,0.))*(.45+.55*vL.y)*.95+e*.35;
  vec3 c=mix(di,no,uN);c+=uSel*mix(.10,.05,uN)*vec3(1.,.25,.3);gl_FragColor=vec4(c,1.);}`;
 const ledVS = `attribute vec4 p4;uniform vec3 uLo,uSp;uniform float uPx,uN,uK,uMin,uTol;uniform sampler2D uDc;varying float vK;varying vec3 vC;
-void main(){vec3 q=uLo+p4.xyz*uSp;vec4 m=modelViewMatrix*vec4(q.x,q.z,-q.y,1.);gl_Position=projectionMatrix*m;float s=length(modelMatrix[0].xyz);float dd=projectionMatrix[3][3]<.5?-m.z:1.;float px=p4.w*.65535*s*3.2*uPx/dd;float k=1.;if(px<uMin){k=pow(px*px/(uMin*uMin),.72);px=uMin;}gl_PointSize=min(px,120.);float f=fract(sin(float(gl_VertexID)*12.9898)*43758.5453);vK=k*uK*(.72+.28*f)*mix(.42,1.,uN);vC=mix(vec3(1.,.44,.10),vec3(1.,.55,.18),fract(f*7.3));vec2 zz=texture2D(uDc,gl_Position.xy/gl_Position.w*.5+.5).rg;if(zz.y>.35)vK*=1.-smoothstep(uTol,uTol*1.8,-m.z-zz.x/zz.y)*min(zz.y*1.15,1.);}`;
+void main(){vec3 q=uLo+p4.xyz*uSp;vec4 m=modelViewMatrix*vec4(q.x,q.z,-q.y,1.);gl_Position=projectionMatrix*m;vec3 eL=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));float s=pow(eL.x*eL.y*eL.z,.3333333);float dd=projectionMatrix[3][3]<.5?-m.z:1.;float px=p4.w*.65535*s*3.2*uPx/dd;float k=1.;if(px<uMin){k=pow(px*px/(uMin*uMin),.72);px=uMin;}gl_PointSize=min(px,120.);float f=fract(sin(float(gl_VertexID)*12.9898)*43758.5453);vK=k*uK*(.72+.28*f)*mix(.42,1.,uN);vC=mix(vec3(1.,.44,.10),vec3(1.,.55,.18),fract(f*7.3));vec2 zz=texture2D(uDc,gl_Position.xy/gl_Position.w*.5+.5).rg;if(zz.y>.35)vK*=1.-smoothstep(uTol,uTol*1.8,-m.z-zz.x/zz.y)*min(zz.y*1.15,1.);}`;
 const ledFS = `varying float vK;varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float c=smoothstep(.42,.12,r),h=pow(1.-r,2.6);gl_FragColor=vec4((vC*h*.55+mix(vC,vec3(1.,.80,.46),.6)*c*2.4)*vK,1.);}`;
 const telaVS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}';
 
@@ -84,10 +86,10 @@ export class Cena {
 
   // entradas comuns aos dois motores
   prender(v) { this.con.enabled = !v; } porDia(v) { this.U.uN.value = v ? 0 : 1; this.pedir(); } get dia() { return this.U.uN.value < .5; }
-  async preparar(diz) { diz?.(5, 'Abrindo a maquete do drone'); this.textura('placas.jpg', null, false).then(t => { this.placas = t; for (const e of this.itens.values()) if (e.mt && !e.g.tx) e.mt.uniforms.uTx.value = t; this.pedir(); }); await Promise.all([this.baixar('praca.bin').then(b => this.praca(b)), this.terreno()]); new ResizeObserver(() => this.pedir()).observe(this.cv); }
+  async preparar(diz) { diz?.(5, 'Abrindo a maquete do drone'); this.textura('placas.jpg', null, false).then(t => { this.placas = t; for (const e of this.itens.values()) if (e.mt && !e.g.tx) e.mt.uniforms.uTx.value = t; this.pedir(); }); await Promise.all([this.baixar('praca' + EXT + VER).then(b => this.praca(b)), this.terreno()]); new ResizeObserver(() => this.pedir()).observe(this.cv); }
   // ---------- arquivos
   // os modelos 3D vêm em texto (base64 dentro de JSON)
-  async baixar(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); const rd = r.body.getReader(), p = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; p.push(value); n += value.length; this.aoBaixar?.(value.length); } const b = new Uint8Array(n); let o = 0; for (const q of p) { b.set(q, o); o += q.length; } return b.buffer; }
+  async baixar(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); const rd = r.body.getReader(), p = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; p.push(value); n += value.length; this.aoBaixar?.(value.length * (EXT === '.bin' ? 1 : .75)); } const b = new Uint8Array(n); let o = 0; for (const q of p) { b.set(q, o); o += q.length; } if (EXT === '.bin') return b.buffer; const q = 4 * 65536, fim = n - 1, tm = (fim - 1) / 4 * 3 - (b[fim - 1] === 61) - (b[fim - 2] === 61), s = new Uint8Array(tm), td = new TextDecoder(); for (let i = 1, k = 0; i < fim; i += q) { const t = atob(td.decode(b.subarray(i, Math.min(i + q, fim)))); for (let j = 0; j < t.length; j++) s[k++] = t.charCodeAt(j); } return s.buffer; }
   // pontos da praça: posição, tamanho, giro, cor e opacidade compactados em inteiros
   async praca(bin) {
     const m = this.D.praca, n = m.n, q = new Uint16Array(bin, m.o.p, n * 3), z = new Uint8Array(bin, m.o.s, n * 3), g = new Uint8Array(bin, m.o.q, n * 4), c = new Uint8Array(bin, m.o.c, n * 4), H = Math.ceil(n / 1024), px = new Uint32Array(1024 * 2 * H * 4), pf = new Float32Array(px.buffer), pu = new Uint8Array(px.buffer), pos = new Float32Array(n * 3), hf = T.DataUtils.toHalfFloat;
@@ -143,7 +145,7 @@ export class Cena {
   async peca(t) {
     if (this.geo[t]) return this.geo[t]; if (ehCriada(t) || VILA[t]) return this.geo[t] = criar(this, t).catch(e => { delete this.geo[t]; throw e; });
     return this.geo[t] = (async () => {
-      const m = this.D.pecas[t], cx = this.pacotes ||= {}, bin = await (cx[m.k] ||= this.baixar('p/' + m.k + '.bin')), o = Object.fromEntries(Object.entries(m.o).map(([k, v]) => [k, v + m.f])), A = (K, k, n, w, nz = true) => new T.BufferAttribute(new K(bin, o[k], n * w), w, nz), r = { m, t };
+      const m = this.D.pecas[t], cx = this.pacotes ||= {}, bin = await (cx[m.k] ||= this.baixar('p/' + m.k + EXT + VER)), o = Object.fromEntries(Object.entries(m.o).map(([k, v]) => [k, v + m.f])), A = (K, k, n, w, nz = true) => new T.BufferAttribute(new K(bin, o[k], n * w), w, nz), r = { m, t };
       const bs = new T.Sphere(new T.Vector3((m.lo[0] + m.hi[0]) / 2, (m.lo[2] + m.hi[2]) / 2, -(m.lo[1] + m.hi[1]) / 2), Math.hypot(...m.hi.map((h, i) => h - m.lo[i])) / 2 + .3);
       if (m.v) { const g = r.g = new T.BufferGeometry(); g.setAttribute('p4', A(Uint16Array, 'p', m.v, 4)); g.setAttribute('n4', A(Int8Array, 'n', m.v, 4)); g.setAttribute('c4', A(Uint8Array, 'c', m.v, 4)); g.setAttribute('e4', A(Uint8Array, 'e', m.v, 4)); g.setAttribute('uv', A(Uint16Array, 'u', m.v, 2)); g.setIndex(A(m.v < 65536 ? Uint16Array : Uint32Array, 'i', m.i, 1, false)); g.boundingSphere = bs; }
       if (m.b) { const g = r.l = new T.BufferGeometry(); g.setAttribute('p4', A(Uint16Array, 'b', m.b, 4)); g.setDrawRange(0, m.b); g.boundingSphere = bs; }
@@ -191,9 +193,9 @@ export class Cena {
     const q = e.selo ||= new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: { t: { value: null } }, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelMatrix*vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,1.);}' })); q.material.uniforms.t.value = g.s; q.frustumCulled = false; this.cenaG.add(q);
   }
   pousar(e) {
-    const it = e.it, s = it.s || 1; if (!e.g) return;
-    if (e.fixa) { e.o.position.set(0, 0, 0); } else if (PECAS[it.t][2]?.cabo) { const c = this.cabo(it.c ?? 14); it.x = Math.round(c.p[0] * 100) / 100; it.y = Math.round(c.p[1] * 100) / 100; e.o.position.set(c.p[0], c.p[2], -c.p[1]); e.o.rotation.set(0, this.D.cabo.a, 0); e.o.rotateZ(c.i); e.o.scale.setScalar(s); } else { e.o.position.set(it.x, this.chao(it.x, it.y) + (it.h || 0), -it.y); e.o.rotation.set(0, (it.r || 0) * RAD, 0); e.o.scale.setScalar(s); }
-    e.o.updateMatrixWorld(true); const r = e.g.m.r, a = e.fixa ? 0 : PECAS[it.t][2]?.cabo ? this.D.cabo.a : (it.r || 0) * RAD, cx = (r[0] + r[2]) / 2 * s, cy = (r[1] + r[3]) / 2 * s, q = e.selo; q.position.set((e.fixa ? 0 : it.x) + cx * Math.cos(a) - cy * Math.sin(a), (e.fixa ? 0 : it.y) + cx * Math.sin(a) + cy * Math.cos(a), 0); q.rotation.z = a; q.scale.set((r[2] - r[0]) * s, (r[3] - r[1]) * s, 1); q.updateMatrixWorld(true); this.pedirLuz();
+    const it = e.it, s = it.s || 1, [ex, ey, ez] = e.fixa ? [1, 1, 1] : esc(it); if (!e.g) return;
+    if (e.fixa) { e.o.position.set(0, 0, 0); } else if (PECAS[it.t][2]?.cabo) { const c = this.cabo(it.c ?? 14); it.x = Math.round(c.p[0] * 100) / 100; it.y = Math.round(c.p[1] * 100) / 100; e.o.position.set(c.p[0], c.p[2], -c.p[1]); e.o.rotation.set(0, this.D.cabo.a, 0); e.o.rotateZ(c.i); e.o.scale.setScalar(s); } else { e.o.position.set(it.x, this.chao(it.x, it.y) + (it.h || 0), -it.y); e.o.rotation.set(0, (it.r || 0) * RAD, 0); e.o.scale.set(ex, ez, ey); }
+    e.o.updateMatrixWorld(true); const r = e.g.m.r, a = e.fixa ? 0 : PECAS[it.t][2]?.cabo ? this.D.cabo.a : (it.r || 0) * RAD, cx = (r[0] + r[2]) / 2 * ex, cy = (r[1] + r[3]) / 2 * ey, q = e.selo; q.position.set((e.fixa ? 0 : it.x) + cx * Math.cos(a) - cy * Math.sin(a), (e.fixa ? 0 : it.y) + cx * Math.sin(a) + cy * Math.cos(a), 0); q.rotation.z = a; q.scale.set((r[2] - r[0]) * ex, (r[3] - r[1]) * ey, 1); q.updateMatrixWorld(true); this.pedirLuz();
   }
   mover(it) { const e = this.itens.get('a' + it.id); if (e) this.pousar(e); if (this.sel === it.id) this.marcar(it); }
   async refazer(it) { const e = this.itens.get('a' + it.id); if (!e) return; if (e.g?.propria) { e.g.g.dispose(); e.g.l?.dispose(); if (it.t !== 'imagem') e.g.tx?.dispose(); } this.vestir(e, PECAS[it.t][2]?.feita ? this.feita(it) : await this.peca(it.t)); this.pousar(e); if (this.sel === it.id) this.marcar(it); }
@@ -202,7 +204,8 @@ export class Cena {
     for (const [k, e] of [...this.itens]) if (e.lado === lado) this.tirar(k.slice(1), lado);
     const p = lista.map(i => this.por(i, lado)); for (const c of camadas) p.push(this.por({ id: 'fx' + c, t: c, fx: 1 }, lado, true)); return Promise.all(p);
   }
-  caixaDe(it) { const g = this.itens.get('a' + it.id)?.g, m = g?.m || this.D.pecas[it.t]; if (!m) return null; const s = it.s || 1; return { lo: m.lo.map(v => v * s), hi: m.hi.map(v => v * s), leds: m.b }; }
+  caixaDe(it) { const g = this.itens.get('a' + it.id)?.g, m = g?.m || this.D.pecas[it.t]; if (!m) return null; const s = esc(it); return { lo: m.lo.map((v, i) => v * s[i]), hi: m.hi.map((v, i) => v * s[i]), leds: m.b }; }
+  realcar(l) { const v = new Set(l); for (const [k, e] of this.itens) if (e.mt && k[0] === 'a') e.mt.uniforms.uSel.value = v.has(e.it.id) ? 1 : 0; this.pedir(); }
 
   // ---------- marca da seleção
   montarMarca() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(24 * 3), 3)); this.marca = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); this.marca.frustumCulled = false; this.marca.visible = false; const f = new T.BufferGeometry(); f.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); this.seta = new T.Mesh(f, new T.MeshBasicMaterial({ color: 0xF9A23F, depthTest: false, side: T.DoubleSide })); this.seta.frustumCulled = false; this.seta.visible = false; const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); this.area = new T.Mesh(q, new T.MeshBasicMaterial({ color: 0xF9A23F, opacity: .26, transparent: true, depthTest: false, side: T.DoubleSide })); this.area.frustumCulled = false; this.area.visible = false; this.sobre.add(this.area, this.marca, this.seta); }
